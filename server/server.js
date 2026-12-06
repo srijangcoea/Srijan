@@ -39,13 +39,21 @@ app.use(
 app.use(express.json());
 
 let initialized = false;
+let initPromise = null;
 const ensureInitialized = async () => {
   if (initialized && checkDBConnection()) return;
-  const connected = checkDBConnection() ? true : await connectDB();
-  if (connected && !initialized) {
-    await Promise.all([ensureDefaultAdmin(), syncEventsWithSeed()]);
-    initialized = true;
+  if (!initPromise) {
+    initPromise = (async () => {
+      const connected = checkDBConnection() ? true : await connectDB();
+      if (connected && !initialized) {
+        await Promise.all([ensureDefaultAdmin(), syncEventsWithSeed()]);
+        initialized = true;
+      }
+    })().finally(() => {
+      initPromise = null;
+    });
   }
+  await initPromise;
 };
 
 // Ensure DB & seed sync for both standalone and serverless deployments

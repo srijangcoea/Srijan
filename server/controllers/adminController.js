@@ -1,6 +1,7 @@
 import { Admin } from '../models/Admin.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { generateToken } from '../middleware/auth.js';
+import { checkDBConnection } from '../config/db.js';
 
 const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'srijan.gcoea@gmail.com').toLowerCase().trim();
 const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Srijan@2026';
@@ -10,31 +11,42 @@ const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Srijan@2026';
  */
 export const ensureDefaultAdmin = async () => {
   try {
-    const existingSuperAdmin = await Admin.findOne({ role: 'super_admin' });
+    let admin = await Admin.findOne({ email: DEFAULT_ADMIN_EMAIL });
 
-    if (!existingSuperAdmin) {
+    if (!admin) {
+      admin = await Admin.findOne({ role: 'super_admin' });
+    }
+
+    if (!admin) {
       await Admin.create({
         name: 'Srijan Admin',
         email: DEFAULT_ADMIN_EMAIL,
         password: DEFAULT_ADMIN_PASSWORD,
         role: 'super_admin',
+        isActive: true,
         assignedEvents: [],
       });
       console.log('🔐 [Auth] Initialized super_admin account.');
       return;
     }
 
-    const emailMismatch = existingSuperAdmin.email !== DEFAULT_ADMIN_EMAIL;
-    const passwordMismatch = !(await existingSuperAdmin.comparePassword(DEFAULT_ADMIN_PASSWORD));
+    const emailMismatch = admin.email !== DEFAULT_ADMIN_EMAIL;
+    const roleMismatch = admin.role !== 'super_admin';
+    const inactive = admin.isActive === false;
+    const passwordMismatch = !(await admin.comparePassword(DEFAULT_ADMIN_PASSWORD));
 
-    if (emailMismatch || passwordMismatch) {
-      existingSuperAdmin.email = DEFAULT_ADMIN_EMAIL;
-      existingSuperAdmin.password = DEFAULT_ADMIN_PASSWORD;
-      await existingSuperAdmin.save();
-      console.log('🔐 [Auth] Updated super_admin credentials.');
+    if (emailMismatch || roleMismatch || inactive || passwordMismatch) {
+      admin.email = DEFAULT_ADMIN_EMAIL;
+      admin.role = 'super_admin';
+      admin.isActive = true;
+      if (passwordMismatch) {
+        admin.password = DEFAULT_ADMIN_PASSWORD;
+      }
+      await admin.save();
+      console.log('🔐 [Auth] Synced super_admin credentials.');
     }
   } catch (err) {
-    console.warn('⚠️ [Auth] Admin initialization check skipped:', err.message);
+    console.warn('⚠️ [Auth] Admin initialization check warning:', err.message);
   }
 };
 
@@ -43,6 +55,13 @@ export const ensureDefaultAdmin = async () => {
  */
 export const loginAdmin = async (req, res) => {
   try {
+    if (!checkDBConnection()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database is not connected. Please try again shortly.',
+      });
+    }
+
     const { email, userId, password } = req.body;
     const identifier = (email || userId || '').toLowerCase().trim();
 
@@ -53,9 +72,14 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    const admin = await Admin.findOne({
+    let admin = await Admin.findOne({
       $or: [{ email: identifier }, { userId: identifier }],
     });
+
+    if (!admin && identifier === DEFAULT_ADMIN_EMAIL) {
+      await ensureDefaultAdmin();
+      admin = await Admin.findOne({ email: DEFAULT_ADMIN_EMAIL });
+    }
 
     if (!admin || !(await admin.comparePassword(password))) {
       return res.status(401).json({
