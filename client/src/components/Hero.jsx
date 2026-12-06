@@ -195,7 +195,7 @@ export default function Hero() {
           {/* Item 4: Centered Contextual Lead Paragraph */}
           <div className="fade-seq-4 max-w-[700px] mx-auto mb-6">
             <p className="font-sans text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
-              A multi-disciplinary technical fest bringing together coders, designers, and builders through 6 hands-on competitions. Organized by Electronics & Telecommunication Academic Society at Government College of Engineering, Amravati (GCOEA).
+              A multi-disciplinary fest bringing together coders, designers, and builders through 8 technical and non-technical competitions. Organized by Electronics & Telecommunication Academic Society at Government College of Engineering, Amravati (GCOEA).
             </p>
           </div>
 
@@ -213,7 +213,7 @@ export default function Hero() {
 
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#081522]/75 border border-[#22e5ff]/25 backdrop-blur-md shadow-sm hover:border-[#22e5ff]/50 transition-colors">
               <Zap className="w-4 h-4 text-[#22e5ff]" />
-              <span className="font-sans text-xs sm:text-sm text-slate-200 font-medium">6 Technical Events</span>
+              <span className="font-sans text-xs sm:text-sm text-slate-200 font-medium">8 Events · Tech &amp; Non-Tech</span>
             </div>
           </div>
 

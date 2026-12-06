@@ -17,7 +17,11 @@ import {
   Award,
   CheckCircle2,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Zap,
+  HelpCircle,
+  Box,
+  Megaphone
 } from 'lucide-react';
 
 const iconMap = {
@@ -38,7 +42,11 @@ const iconMap = {
   Award,
   CheckCircle2,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Zap,
+  HelpCircle,
+  Box,
+  Megaphone
 };
 
 export default function DynamicIcon({ name, className = "w-5 h-5", ...props }) {

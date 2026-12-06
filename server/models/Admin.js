@@ -8,10 +8,17 @@ const adminSchema = new mongoose.Schema(
       required: [true, 'Admin name is required'],
       trim: true,
     },
+    userId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      lowercase: true,
+    },
     email: {
       type: String,
-      required: [true, 'Email is required'],
       unique: true,
+      sparse: true,
       trim: true,
       lowercase: true,
     },

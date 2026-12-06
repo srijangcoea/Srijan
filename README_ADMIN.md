@@ -21,13 +21,9 @@ Designed with a blueprint/circuit cyber aesthetic matching the Srijan visual ide
 
 ---
 
-## 🔐 Default Admin Credentials
+## 🔐 Admin Authentication
 
-> **Email**: `srijan.gcoea@gmail.com`  
-> **Password**: `srijan2026`  
-> **Role**: `super_admin`
-
-*Note: You can seed or reset this default super admin directly from the login page by clicking "First time? Click to create default admin account" or sending a POST to `/api/admin/seed`.*
+Admin access uses a private **User ID** and **Password** configured on the backend (`ADMIN_USER_ID`, `ADMIN_PASSWORD`). No default credentials or setup hints are exposed in the frontend UI.
 
 ---
 
@@ -83,8 +79,7 @@ Srijan-2026/
 
 ### 1. Login (`/admin/login`)
 - Protected route entrance for authenticated admins.
-- Email and password input with show/hide password toggle.
-- First-time seed button to initialize the default super admin account (`srijan.gcoea@gmail.com` / `srijan2026`).
+- User ID and password input with show/hide password toggle.
 
 ### 2. Dashboard (`/admin/dashboard`)
 - **KPI Row**: Total Registrations, Total Participants (including team members), Confirmed, Pending Review, Rejected, Registrations Today.
@@ -173,9 +168,5 @@ Open your browser to:
 ```text
 http://localhost:5173/admin/login
 ```
-Enter:
-- **Email**: `srijan.gcoea@gmail.com`
-- **Password**: `srijan2026`
-
-Press **Sign In** to access the dashboard.
+Enter your configured admin **User ID** and **Password**, then press **Sign In** to access the dashboard.
 Keyboard shortcut: Press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere in the admin console to open the quick navigation Command Palette.

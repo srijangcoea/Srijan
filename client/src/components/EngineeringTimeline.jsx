@@ -34,11 +34,11 @@ const TIMELINE_STEPS = [
     step: '03',
     phase: 'PHASE 03 // ARENA CHALLENGE',
     title: 'Compete',
-    tagline: 'High-Stakes Technical Showdowns',
+    tagline: 'Technical & Non-Technical Events',
     description:
-      'Go head-to-head against top engineering talent from across the country in high-stakes hackathons and quizzes.',
+      'Go head-to-head against talented students across hackathons, project expos, quizzes, and creative competitions.',
     icon: Trophy,
-    tags: ['24HR Hackathons', 'Live Technical Quizzes', 'National Bounties'],
+    tags: ['HACKFORGE', 'TechVista Expo', 'Exciting Prizes'],
     accentColor: '#ffd799',
     glowColor: 'rgba(255, 215, 153, 0.4)'
   },

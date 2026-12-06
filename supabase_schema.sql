@@ -15,10 +15,11 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Links directly to Supabase Auth users (auth.users)
 CREATE TABLE IF NOT EXISTS public.admins (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    user_id TEXT UNIQUE,
     email TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('super_admin', 'coordinator')),
-    assigned_event_code TEXT CHECK (assigned_event_code IN ('HACK', 'KBC', 'PCB', 'CAD', 'BRG', 'CIRCUIT') OR assigned_event_code IS NULL),
+    assigned_event_code TEXT CHECK (assigned_event_code IN ('HACK', 'EXPO', 'CAD', 'BRG', 'CIRCUIT', 'PCB', 'KBC', 'ADMAD') OR assigned_event_code IS NULL),
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.admins (
 CREATE TABLE IF NOT EXISTS public.registrations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     registration_id VARCHAR(50) UNIQUE NOT NULL,
-    event_code VARCHAR(20) NOT NULL CHECK (event_code IN ('HACK', 'KBC', 'PCB', 'CAD', 'BRG', 'CIRCUIT')),
+    event_code VARCHAR(20) NOT NULL CHECK (event_code IN ('HACK', 'EXPO', 'CAD', 'BRG', 'CIRCUIT', 'PCB', 'KBC', 'ADMAD')),
     team_name VARCHAR(120),
     team_size INT DEFAULT 1 CHECK (team_size >= 1),
     leader JSONB NOT NULL,
@@ -222,17 +223,14 @@ USING (public.is_super_admin())
 WITH CHECK (public.is_super_admin());
 
 -- ============================================================================
--- 5. INITIAL DEFAULT SUPER ADMIN SEED INSTRUCTIONS
+-- 5. ADMIN SEED TEMPLATE
 -- ============================================================================
--- Step A: Sign up user in Supabase Auth Dashboard or via client:
---   Email: srijan.gcoea@gmail.com
---   Password: srijan2026
---
--- Step B: Insert into public.admins with matching UUID:
--- INSERT INTO public.admins (id, email, name, role, assigned_event_code)
+-- Create the admin user in Supabase Auth Dashboard, then insert into public.admins:
+-- INSERT INTO public.admins (id, user_id, email, name, role, assigned_event_code)
 -- VALUES (
 --   '<AUTH_USER_UUID_FROM_AUTH_USERS>',
---   'srijan.gcoea@gmail.com',
+--   '<ADMIN_USER_ID>',
+--   '<ADMIN_EMAIL>',
 --   'Srijan Super Admin',
 --   'super_admin',
 --   NULL

@@ -11,23 +11,38 @@ const EVENT_CODE_MAP = {
   'event-1': 'HACK',
   '1': 'HACK',
   'hack': 'HACK',
+  'hackforge': 'HACK',
   'hackathon': 'HACK',
-  'event-2': 'KBC',
-  '2': 'KBC',
-  'kbc': 'KBC',
-  'event-3': 'PCB',
-  '3': 'PCB',
-  'pcb': 'PCB',
-  'event-4': 'CAD',
-  '4': 'CAD',
+  'event-2': 'EXPO',
+  '2': 'EXPO',
+  'expo': 'EXPO',
+  'techvista': 'EXPO',
+  'event-3': 'CAD',
+  '3': 'CAD',
   'cad': 'CAD',
-  'event-5': 'BRG',
-  '5': 'BRG',
+  'designx': 'CAD',
+  'event-4': 'BRG',
+  '4': 'BRG',
   'brg': 'BRG',
   'bridge': 'BRG',
-  'event-6': 'CIRCUIT',
-  '6': 'CIRCUIT',
+  'bridgecraft': 'BRG',
+  'event-5': 'CIRCUIT',
+  '5': 'CIRCUIT',
   'circuit': 'CIRCUIT',
+  'circuitmania': 'CIRCUIT',
+  'event-6': 'PCB',
+  '6': 'PCB',
+  'pcb': 'PCB',
+  'pcbpix': 'PCB',
+  'pcblix': 'PCB',
+  'pcbprix': 'PCB',
+  'event-7': 'KBC',
+  '7': 'KBC',
+  'kbc': 'KBC',
+  'event-8': 'ADMAD',
+  '8': 'ADMAD',
+  'admad': 'ADMAD',
+  'ad-mad': 'ADMAD',
 };
 
 const getEventCodeFromSlug = (slug) => {
@@ -131,14 +146,20 @@ export const checkRegistrationDuplicate = async (req, res, next) => {
       : [cleanEventId, `event-${cleanEventId}`, cleanEventId.toUpperCase()];
 
     const existing = await Registration.findOne({
-      $or: [
-        { eventId: { $in: targetSlugs } },
-        { eventCode: (event?.code || cleanEventId).toUpperCase() },
-      ],
-      $or: [
-        { 'participant.email': normEmail },
-        { 'teamLeader.email': normEmail },
-        { 'members.email': normEmail },
+      $and: [
+        {
+          $or: [
+            { eventId: { $in: targetSlugs } },
+            { eventCode: (event?.code || cleanEventId).toUpperCase() },
+          ],
+        },
+        {
+          $or: [
+            { 'participant.email': normEmail },
+            { 'teamLeader.email': normEmail },
+            { 'members.email': normEmail },
+          ],
+        },
       ],
     }).lean();
 
@@ -209,7 +230,10 @@ export const createRegistration = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
 
-    const isTeam = event.registrationType === 'team' || registrationType === 'team';
+    const isTeam =
+      registrationType === 'individual' && (event.minTeamSize || 1) === 1
+        ? false
+        : event.registrationType === 'team' || registrationType === 'team';
     const eventCode = (event.code || getEventCodeFromSlug(event.slug)).toUpperCase();
     const eventMatchQuery = {
       $or: [

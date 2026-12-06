@@ -166,12 +166,12 @@ export function useRegistration(eventsList = []) {
         }
         notify.success(
           'Registration Confirmed',
-          `Transaction ID: #${result.data.registrationId}`
+          `Registration ID: #${result.data.registrationId}`
         );
       }
     } catch (err) {
-      console.error('Registration dispatch error:', err);
-      const msg = err.message || 'Failed to submit registration. Please verify parameters.';
+      console.error('Registration error:', err);
+      const msg = err.message || 'Failed to submit registration. Please check your details.';
       setErrorToast(msg);
       notify.error('Registration Failed', msg);
     } finally {

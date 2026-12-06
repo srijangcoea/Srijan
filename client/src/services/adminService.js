@@ -6,13 +6,7 @@
  */
 
 import { events as defaultEvents } from '../data/events.js';
-
-const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:9000';
-const API_BASE = (() => {
-  const clean = (rawApiUrl || '').trim().replace(/\/+$/, '');
-  if (!clean) return '/api';
-  return clean.endsWith('/api') ? clean : `${clean}/api`;
-})();
+import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('srijan_admin_token');
@@ -118,12 +112,12 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 }
 
 // ─── Auth ──────────────────────────────────────────────
-export const adminLogin = async (email, password) => {
+export const adminLogin = async (userId, password) => {
   invalidateAdminCache();
   const res = await fetch(`${API_BASE}/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ userId, password }),
   });
   return handleResponse(res);
 };
@@ -131,14 +125,6 @@ export const adminLogin = async (email, password) => {
 export const getAdminProfile = async () => {
   const res = await fetch(`${API_BASE}/admin/me`, {
     headers: getAuthHeaders(),
-  });
-  return handleResponse(res);
-};
-
-export const seedAdmin = async () => {
-  const res = await fetch(`${API_BASE}/admin/seed`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
   });
   return handleResponse(res);
 };

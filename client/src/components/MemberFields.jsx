@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { User, Mail, Phone, GraduationCap, Calendar } from 'lucide-react';
+import { User, Mail, Phone, GraduationCap } from 'lucide-react';
 
 const DEPARTMENTS = [
   'Electronics & Telecommunication Engineering',
@@ -22,11 +22,10 @@ const YEAR_OPTIONS = [
 
 /**
  * MemberFields Component
- * Renders individual dossier cards for complementary squad operators (Member 2 to 4)
- * with inline validation and cyber telemetry inputs.
+ * Renders simple form cards for Participant 2, Participant 3, Participant 4
  */
 export default function MemberFields({ index, register, errors, setValue, watch }) {
-  const memberNumber = index + 2; // Operator 02, Operator 03, etc.
+  const participantNumber = index + 2; // Participant 2, Participant 3, etc.
   const currentYear = watch(`members.${index}.year`);
   const memberErrors = errors?.members?.[index];
 
@@ -41,25 +40,22 @@ export default function MemberFields({ index, register, errors, setValue, watch 
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-[#22e5ff]/15 pb-3.5 mb-5 font-mono text-xs">
         <div className="flex items-center gap-2 text-[#22e5ff] font-bold">
-          <span className="w-2 h-2 rounded-full bg-[#22e5ff] animate-ping" />
-          <span>OPERATOR {String(memberNumber).padStart(2, '0')} DOSSIER</span>
+          <User className="w-4 h-4" />
+          <span>PARTICIPANT {participantNumber}</span>
         </div>
-        <span className="text-[11px] text-[#93a4b8] tracking-widest">
-          SLOT_POS: #{String(memberNumber).padStart(2, '0')}
-        </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Full Name */}
         <div>
           <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
-            Full Name (First &amp; Last) <span className="text-[#22e5ff]">*</span>
+            Full Name <span className="text-[#22e5ff]">*</span>
           </label>
           <div className="relative">
             <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#93a4b8]" />
             <input
               type="text"
-              placeholder="e.g. Devon Vance"
+              placeholder="Enter full name"
               {...register(`members.${index}.name`)}
               className={`w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#091522] border text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 transition-all ${
                 memberErrors?.name
@@ -78,13 +74,13 @@ export default function MemberFields({ index, register, errors, setValue, watch 
         {/* Email */}
         <div>
           <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
-            Institutional / Primary Email <span className="text-[#22e5ff]">*</span>
+            Email <span className="text-[#22e5ff]">*</span>
           </label>
           <div className="relative">
             <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#93a4b8]" />
             <input
               type="email"
-              placeholder="devon.v@eng.edu"
+              placeholder="Enter email address"
               {...register(`members.${index}.email`)}
               className={`w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#091522] border text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 transition-all ${
                 memberErrors?.email
@@ -110,7 +106,7 @@ export default function MemberFields({ index, register, errors, setValue, watch 
             <input
               type="tel"
               maxLength={10}
-              placeholder="9812345670"
+              placeholder="10-digit mobile number"
               {...register(`members.${index}.phone`)}
               className={`w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#091522] border text-xs sm:text-sm text-slate-100 placeholder-slate-600 font-mono focus:outline-none focus:ring-1 transition-all ${
                 memberErrors?.phone
@@ -129,7 +125,7 @@ export default function MemberFields({ index, register, errors, setValue, watch 
         {/* Department */}
         <div>
           <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
-            Academic Department <span className="text-[#22e5ff]">*</span>
+            Department <span className="text-[#22e5ff]">*</span>
           </label>
           <div className="relative">
             <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#93a4b8] pointer-events-none" />
@@ -142,7 +138,7 @@ export default function MemberFields({ index, register, errors, setValue, watch 
               }`}
             >
               <option value="" disabled className="bg-[#040a12] text-slate-500">
-                Select Department Matrix
+                Select Department
               </option>
               {DEPARTMENTS.map((dept) => (
                 <option key={dept} value={dept} className="bg-[#040a12] text-slate-200">
@@ -158,10 +154,10 @@ export default function MemberFields({ index, register, errors, setValue, watch 
           )}
         </div>
 
-        {/* Academic Standing Year (Pill Selection) */}
+        {/* Year */}
         <div className="md:col-span-2">
           <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
-            Academic Standing (Year) <span className="text-[#22e5ff]">*</span>
+            Year <span className="text-[#22e5ff]">*</span>
           </label>
           <div className="grid grid-cols-4 gap-2 max-w-md">
             {YEAR_OPTIONS.map((yr) => {

@@ -37,6 +37,8 @@ const EVENT_PALETTE = [
   '#38BDF8', // Starlight Blue
   '#A855F7', // Nebula Purple
   '#10B981', // Emerald
+  '#F43F5E', // Rose
+  '#84CC16', // Lime
 ];
 
 const fmtShortDate = (iso) => {
@@ -105,7 +107,7 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    fetchStats(false);
+    fetchStats(true);
   }, []);
 
   const handleRefresh = () => {
@@ -215,7 +217,7 @@ export default function DashboardPage() {
         <StatCard
           icon={Layers}
           label="Active Events"
-          value={loading ? '...' : (data?.eventStats?.length || 6)}
+          value={loading ? '...' : (data?.eventStats?.length || 8)}
           color="purple"
         />
         <StatCard
@@ -421,7 +423,7 @@ export default function DashboardPage() {
 
                 {/* Ranked Event List */}
                 <div className="space-y-2.5 pt-1">
-                  {eventBarData.slice(0, 6).map((ev) => {
+                  {eventBarData.slice(0, 8).map((ev) => {
                     const share = totalEventRegs > 0 ? Math.round((ev.registrations / totalEventRegs) * 100) : 0;
                     return (
                       <div key={ev.fullName} className="space-y-1">

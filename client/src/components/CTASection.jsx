@@ -47,8 +47,8 @@ export default function CTASection() {
                     <Layers className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-base sm:text-lg font-bold text-[#00daf3] leading-none">06+</div>
-                    <div className="font-mono text-[9px] sm:text-[10px] text-[#bac9cc] uppercase tracking-wider">Tracks</div>
+                    <div className="font-mono text-base sm:text-lg font-bold text-[#00daf3] leading-none">08</div>
+                    <div className="font-mono text-[9px] sm:text-[10px] text-[#bac9cc] uppercase tracking-wider">Events</div>
                   </div>
                 </div>
 
@@ -57,7 +57,7 @@ export default function CTASection() {
                     <Cpu className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-base sm:text-lg font-bold text-[#ffd799] leading-none">₹2L+</div>
+                    <div className="font-mono text-base sm:text-lg font-bold text-[#ffd799] leading-none">₹27,000</div>
                     <div className="font-mono text-[9px] sm:text-[10px] text-[#bac9cc] uppercase tracking-wider">Prize Pool</div>
                   </div>
                 </div>

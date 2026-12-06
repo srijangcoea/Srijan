@@ -19,21 +19,25 @@ import DynamicIcon from './DynamicIcon';
 import toast from 'react-hot-toast';
 
 const PRIZE_MAP = {
-  'event-1': '₹1,00,000',
-  'event-2': '₹30,000',
-  'event-3': '₹25,000',
-  'event-4': '₹20,000',
-  'event-5': '₹20,000',
-  'event-6': '₹20,000',
+  'event-1': '₹5,000',
+  'event-2': '₹4,000',
+  'event-3': '₹3,000',
+  'event-4': '₹3,000',
+  'event-5': '₹3,000',
+  'event-6': '₹3,000',
+  'event-7': '₹3,000',
+  'event-8': '₹3,000',
 };
 
 const TAG_MAP = {
-  'event-1': 'CODE // 24HR',
-  'event-2': 'QUIZ // STAGE',
-  'event-3': 'HARDWARE // LAB',
-  'event-4': 'DESIGN // 3D',
-  'event-5': 'CIVIL // STRENGTH',
-  'event-6': 'ANALOG // DIGITAL',
+  'event-1': 'THE HACKATHON',
+  'event-2': 'THE PROJECT EXPO',
+  'event-3': 'CAD MODELING',
+  'event-4': 'THE BRIDGE MAKING',
+  'event-5': 'THE CIRCUIT MAKING',
+  'event-6': 'THE PCB DESIGNING',
+  'event-7': 'QUIZ COMPETITION',
+  'event-8': 'REEL & AD MAKING',
 };
 
 export default function EventDetails({ event, onOpenBrochure }) {
@@ -42,7 +46,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
   const prizeAmount =
     event.prizePool && event.prizePool !== 'To be announced'
       ? event.prizePool
-      : PRIZE_MAP[event.id] || '₹20,000+';
+      : PRIZE_MAP[event.id] || '₹3,000';
 
   const categoryTag =
     TAG_MAP[event.id] || `${event.code || 'EVENT'} // ${event.category?.toUpperCase() || 'COMPETITION'}`;
@@ -69,11 +73,11 @@ export default function EventDetails({ event, onOpenBrochure }) {
           className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#00daf3] hover:text-white transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to Competitions Catalog</span>
+          <span>Back to All Events</span>
         </Link>
         <div className="flex items-center gap-2 font-mono text-xs text-[#bac9cc]">
           <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-ping" />
-          <span>SPEC_SHEET // {event.code || 'ETAS'}_REV_02</span>
+          <span>EVENT DETAILS</span>
         </div>
       </div>
 
@@ -224,11 +228,11 @@ export default function EventDetails({ event, onOpenBrochure }) {
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#00e5ff]" />
               <span className="font-mono text-xs uppercase tracking-widest text-[#00daf3]">
-                // SPECIFICATION // OVERVIEW
+                OVERVIEW
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-4">
-              Event Overview & Architecture
+              About This Event
             </h3>
             <p className="text-sm sm:text-base text-[#bac9cc] leading-relaxed whitespace-pre-line">
               {event.fullDescription || event.description}
@@ -240,7 +244,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#ffd799]" />
               <span className="font-mono text-xs uppercase tracking-widest text-[#ffd799]">
-                // PROTOCOLS // RULES_AND_REGULATIONS
+                RULES
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-6">
@@ -273,7 +277,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <div className="flex items-center gap-2 mb-4">
                 <span className="w-2 h-2 rounded-full bg-[#00e5ff]" />
                 <span className="font-mono text-xs uppercase tracking-widest text-[#00daf3]">
-                  // TIMELINE // EVENT_MILESTONES
+                  SCHEDULE
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-6">
@@ -308,7 +312,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
               Secure Your Entry
             </h4>
             <p className="text-xs sm:text-sm text-[#bac9cc] leading-relaxed mb-5">
-              Registrations are processed through the ETAS encrypted gateway. Instant confirmation receipt generated upon submission.
+              Register online to confirm your participation and get your registration ID immediately.
             </p>
             <Link
               to={`/register/${event.id}`}
@@ -323,7 +327,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
           {event.coordinators && event.coordinators.length > 0 && (
             <div className="p-6 rounded-xl bg-[#19202a] border border-[#3b494c]/30">
               <div className="font-mono text-xs uppercase tracking-wider text-[#00daf3] font-semibold mb-4">
-                // POINT_OF_CONTACT
+                CONTACT
               </div>
               <h4 className="font-display font-bold text-base text-white mb-4">
                 Event Coordination Team
@@ -346,7 +350,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <span>PARTICIPANT BRIEFING</span>
             </div>
             <p className="text-xs text-[#bac9cc] leading-relaxed">
-              All registered delegates must present valid college identification during morning registration. Component kits and testing apparatus will be issued at the department helpdesk.
+              All registered participants must bring a valid college ID card on the event day. Required components or materials will be provided at the venue as per event rules.
             </p>
           </div>
 

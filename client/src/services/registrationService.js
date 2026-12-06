@@ -8,16 +8,10 @@
  * - Stores local receipt for confirmation views and syncs pending offline submissions.
  */
 
-const envApi = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL;
-const rawApiUrl = envApi || (typeof process !== 'undefined' && process.env?.VITE_API_URL) || 'https://srijan-p9wu.onrender.com';
+import { API_BASE_URL, formatApiBase } from './apiConfig.js';
+import { invalidateAdminCache } from './adminService.js';
 
-export const formatApiBase = (url) => {
-  if (!url || !url.trim()) return '/api';
-  const clean = url.trim().replace(/\/+$/, '');
-  return clean.endsWith('/api') ? clean : `${clean}/api`;
-};
-
-export const API_BASE_URL = formatApiBase(rawApiUrl);
+export { API_BASE_URL, formatApiBase };
 const LOCAL_STORAGE_KEY = 'srijan_2026_registrations_v1';
 
 /**
@@ -111,7 +105,7 @@ export async function checkDuplicateRegistration(eventCode, leaderEmail) {
  */
 export async function submitRegistration(rawData, eventConfig) {
   const eventCode = (eventConfig.code || 'GEN').toUpperCase();
-  const isTeam = (eventConfig.maxTeamSize || 1) > 1;
+  const isTeam = (eventConfig.maxTeamSize || 1) > 1 && (rawData.teamSize || 1) > 1;
 
   // 1. Pre-flight duplicate check against remote DB
   const duplicateCheck = await checkDuplicateRegistration(eventCode, rawData.leader.email);
@@ -228,7 +222,8 @@ export async function submitRegistration(rawData, eventConfig) {
     status: savedData.status || 'confirmed',
   };
 
-  // 4. Save confirmed registration to client-side localStorage ledger
+  // 4. Invalidate admin cache and save confirmed registration to localStorage
+  invalidateAdminCache('registrations', 'dashboard', 'attendance', 'attendanceStats');
   try {
     const currentList = getLocalRegistrations();
     const filtered = currentList.filter(

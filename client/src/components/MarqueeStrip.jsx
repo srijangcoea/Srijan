@@ -1,23 +1,27 @@
 import React from 'react';
 import { 
   Code2, 
-  HelpCircle, 
-  Cpu, 
+  Lightbulb,
   Box, 
   Construction, 
-  Zap 
+  Zap,
+  Cpu,
+  HelpCircle, 
+  Megaphone
 } from 'lucide-react';
 
 /**
- * 6 Official Competitions for Srijan
+ * 8 Official Competitions for Srijan
  */
 export const EVENT_LIST = [
-  { name: 'Hackathon', icon: Code2, tag: '36H Sprint' },
-  { name: 'KBC Quiz', icon: HelpCircle, tag: 'Tech Trivia' },
-  { name: 'PCB Designing', icon: Cpu, tag: 'EDA Challenge' },
-  { name: 'CAD Modeling', icon: Box, tag: '3D Prototyping' },
-  { name: 'Bridge Making', icon: Construction, tag: 'Structural Design' },
-  { name: 'Circuit Making', icon: Zap, tag: 'Hardware Hack' },
+  { name: 'HACKFORGE', icon: Code2, tag: 'The Hackathon' },
+  { name: 'TechVista', icon: Lightbulb, tag: 'Project Expo' },
+  { name: 'DesignX', icon: Box, tag: 'CAD Modeling' },
+  { name: 'BridgeCraft', icon: Construction, tag: 'Bridge Making' },
+  { name: 'Circuit Mania', icon: Zap, tag: 'Circuit Making' },
+  { name: 'PCB RIX', icon: Cpu, tag: 'PCB Designing' },
+  { name: 'KBC', icon: HelpCircle, tag: 'Quiz' },
+  { name: 'AD-Mad', icon: Megaphone, tag: 'Reel & Ad Making' },
 ];
 
 export default function MarqueeStrip() {

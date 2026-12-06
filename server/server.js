@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 
 import { connectDB, checkDBConnection } from './config/db.js';
+import { ensureDefaultAdmin } from './controllers/adminController.js';
+import { syncEventsWithSeed } from './controllers/eventController.js';
 import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -36,6 +38,23 @@ app.use(
 // JSON body parser
 app.use(express.json());
 
+let initialized = false;
+const ensureInitialized = async () => {
+  if (initialized && checkDBConnection()) return;
+  const connected = checkDBConnection() ? true : await connectDB();
+  if (connected && !initialized) {
+    await Promise.all([ensureDefaultAdmin(), syncEventsWithSeed()]);
+    initialized = true;
+  }
+};
+
+// Ensure DB & seed sync for both standalone and serverless deployments
+app.use(async (req, res, next) => {
+  if (req.path === '/api/health') return next();
+  await ensureInitialized();
+  next();
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -57,7 +76,7 @@ app.use(errorHandler);
 // Start server
 const startServer = async () => {
   try {
-    await connectDB();
+    await ensureInitialized();
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
       console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);

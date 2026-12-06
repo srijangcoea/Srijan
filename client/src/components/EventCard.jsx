@@ -2,76 +2,97 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Trophy,
-  Users,
   Zap,
   Terminal,
-  Brain,
+  Lightbulb,
   Cpu,
   Box,
   Layers,
+  HelpCircle,
+  Megaphone,
   ChevronRight
 } from 'lucide-react';
 
 const EVENT_CONFIGS = {
   'event-1': {
-    tag: 'SOFTWARE // 24H HACK',
+    tag: 'THE HACKATHON',
     number: '01',
     icon: Terminal,
     iconColor: '#22e5ff',
-    prize: '₹1,00,000',
-    prizeSubtitle: 'GRAND BOUNTY',
-    team: '2–4 Members',
-    chips: ['24H Code Sprint', 'National Bounties', 'Live Mentorship']
+    prize: '₹5,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–4 Members',
+    chips: ['Hackathon', 'Team 1–4', 'Prototype']
   },
   'event-2': {
-    tag: 'RAPID FIRE // STAGE',
+    tag: 'THE PROJECT EXPO',
     number: '02',
-    icon: Brain,
-    iconColor: '#ffd799',
-    prize: '₹30,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '2 Members',
-    chips: ['Buzzer Round', 'Tech & Logic', 'Live Arena']
+    icon: Lightbulb,
+    iconColor: '#38bdf8',
+    prize: '₹4,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–4 Members / Solo',
+    chips: ['Project Expo', 'Live Demo', 'Team 1–4']
   },
   'event-3': {
-    tag: 'HARDWARE // FAB LAB',
+    tag: 'CAD MODELING',
     number: '03',
-    icon: Cpu,
+    icon: Box,
     iconColor: '#00daf3',
-    prize: '₹25,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '1–2 Members',
-    chips: ['EDA Schematics', 'Trace Routing', 'Fabrication']
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members / Solo',
+    chips: ['2D / 3D CAD', 'Design', 'Team 1–2']
   },
   'event-4': {
-    tag: '3D DESIGN // CAD',
+    tag: 'THE BRIDGE MAKING',
     number: '04',
-    icon: Box,
-    iconColor: '#38bdf8',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: 'Solo Event',
-    chips: ['Parametric CAD', 'Precision Specs', '3D Render']
-  },
-  'event-5': {
-    tag: 'CIVIL // LOAD MATRIX',
-    number: '05',
     icon: Layers,
     iconColor: '#ffd799',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '2–3 Members',
-    chips: ['Load Testing', 'Truss Design', 'Material Ratio']
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–4 Members',
+    chips: ['Load Testing', 'Bridge Design', 'Team 1–4']
   },
-  'event-6': {
-    tag: 'ANALOG & DIGI // LAB',
-    number: '06',
+  'event-5': {
+    tag: 'THE CIRCUIT MAKING',
+    number: '05',
     icon: Zap,
     iconColor: '#22e5ff',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
     team: '1–2 Members',
-    chips: ['Breadboard Test', 'Signal Tuning', 'Component Kit']
+    chips: ['Circuit Build', 'Testing', 'Team 1–2']
+  },
+  'event-6': {
+    tag: 'THE PCB DESIGNING',
+    number: '06',
+    icon: Cpu,
+    iconColor: '#00daf3',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members',
+    chips: ['PCB Layout', 'Routing', 'Team 1–2']
+  },
+  'event-7': {
+    tag: 'QUIZ COMPETITION',
+    number: '07',
+    icon: HelpCircle,
+    iconColor: '#ffd799',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members',
+    chips: ['Multiple Rounds', 'Quiz', 'Team 1–2']
+  },
+  'event-8': {
+    tag: 'REEL & AD MAKING',
+    number: '08',
+    icon: Megaphone,
+    iconColor: '#f59e0b',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–4 Members',
+    chips: ['Reel Making', 'Ad Creation', 'Team 1–4']
   }
 };
 
@@ -87,7 +108,7 @@ export default function EventCard({ event }) {
     number: event.number || '00',
     icon: Terminal,
     iconColor: '#22e5ff',
-    prize: event.prizePool && event.prizePool !== 'To be announced' ? event.prizePool : '₹20,000',
+    prize: event.prizePool && event.prizePool !== 'To be announced' ? event.prizePool : '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: event.teamSize || (event.registrationType === 'team' ? 'Team Event' : 'Solo Event'),
     chips: ['Official Trophy', 'Certificate', 'Networking']

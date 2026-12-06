@@ -17,7 +17,7 @@ import {
 import { getAttendance, markAttendance, getAttendanceStats, getAllRegistrations, getCachedData } from '../../services/adminService';
 import { notify } from '../../utils/toast';
 
-const EVENT_LIST = ['ALL', 'HACK', 'KBC', 'PCB', 'CAD', 'BRG', 'CIRCUIT'];
+const EVENT_LIST = ['ALL', 'HACK', 'EXPO', 'CAD', 'BRG', 'CIRCUIT', 'PCB', 'KBC', 'ADMAD'];
 
 function buildCombinedAttendance(attList = [], regList = []) {
   const attendanceMap = new Map();
@@ -81,7 +81,7 @@ export default function AttendancePage() {
     }
   };
 
-  useEffect(() => { fetchData(false); }, []);
+  useEffect(() => { fetchData(true); }, []);
 
   // ── Toggle attendance ────────────────────────────────────────────────────────
   const handleToggle = async (record) => {

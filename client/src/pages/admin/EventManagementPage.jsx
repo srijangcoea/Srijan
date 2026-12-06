@@ -40,7 +40,7 @@ export default function EventManagementPage() {
   };
 
   useEffect(() => {
-    fetchEvents(false);
+    fetchEvents(true);
   }, []);
 
   const handleToggleRegistration = async (event) => {
@@ -101,7 +101,7 @@ export default function EventManagementPage() {
           <h1 className="font-display text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             Event Management
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
-              6 CORE COMPETITIONS
+              8 COMPETITIONS
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -280,7 +280,7 @@ export default function EventManagementPage() {
                     type="text"
                     value={editingEvent.prizePool || ''}
                     onChange={(e) => setEditingEvent({ ...editingEvent, prizePool: e.target.value })}
-                    placeholder="e.g. ₹25,000"
+                    placeholder="e.g. ₹5,000"
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs text-white outline-none focus:border-cyan-500/50"
                   />
                 </div>

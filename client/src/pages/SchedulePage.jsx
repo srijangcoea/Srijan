@@ -28,31 +28,31 @@ const SCHEDULE_DATA = [
     date: '21 DECEMBER 2026',
     window: '11:00 AM – 05:00 PM',
     duration: '6 Hours',
-    competitionsCount: '3 Competitions',
-    title: 'Physical Engineering Battles',
-    theme: 'PHASE_01 // HARDWARE & QUIZ',
+    competitionsCount: '4 Competitions',
+    title: 'Engineering & Stage Battles',
+    theme: 'DAY 01 // HARDWARE, QUIZ & AD-MAD',
     accent: 'cyan',
     summary:
-      'Hands-on structural bridge engineering, live technical quiz qualifiers & stage finale, and precision analog/digital circuit fabrication.',
+      'Hands-on bridge making (BridgeCraft), circuit building (Circuit Mania), KBC quiz rounds, and AD-Mad reel making & advertisement competition.',
     events: [
       {
         time: '11:00 AM – 01:00 PM',
-        code: '#05',
-        title: 'Bridge Making',
+        code: '#04',
+        title: 'BridgeCraft (Bridge Making)',
         venue: 'Civil Engineering Lab',
-        category: 'STRUCTURAL',
-        desc: 'Design and construct high-strength structural truss bridges tested for maximum load-to-weight efficiency.',
-        eventId: 'event-5',
+        category: 'TECHNICAL',
+        desc: 'Design and construct high-strength structural bridges tested for load-bearing efficiency.',
+        eventId: 'event-4',
         badge: 'COMPETITION',
       },
       {
         time: '01:00 PM – 02:00 PM',
-        code: '#02',
-        title: 'KBC Tech Quiz – Preliminary',
+        code: '#07',
+        title: 'KBC – Preliminary Round',
         venue: 'Main Auditorium',
-        category: 'QUIZ',
-        desc: 'Rapid screening round testing technical aptitude, logical reasoning, electronics fundamentals, and general awareness.',
-        eventId: 'event-2',
+        category: 'NON-TECHNICAL',
+        desc: 'Rapid screening round testing general awareness, logical reasoning, and quick thinking.',
+        eventId: 'event-7',
         badge: 'PRELIMS',
       },
       {
@@ -61,28 +61,38 @@ const SCHEDULE_DATA = [
         title: 'Lunch Break',
         venue: 'Campus',
         category: 'BREAK',
-        desc: 'Mid-day recharge, networking with fellow participants, and lab transition before afternoon sessions.',
+        desc: 'Mid-day recharge, networking with fellow participants, and transition before afternoon sessions.',
         isBreak: true,
         badge: 'BREAK',
       },
       {
         time: '03:00 PM – 04:30 PM',
-        code: '#06',
-        title: 'Circuit Making',
+        code: '#05',
+        title: 'Circuit Mania (Circuit Making)',
         venue: 'Electronics Lab',
-        category: 'HARDWARE',
-        desc: 'Breadboard assembly, fault diagnosis, signal tuning, and live circuit output verification.',
-        eventId: 'event-6',
+        category: 'TECHNICAL',
+        desc: 'Circuit assembly, fault diagnosis, and live working output verification.',
+        eventId: 'event-5',
         badge: 'COMPETITION',
       },
       {
+        time: '03:30 PM – 04:30 PM',
+        code: '#08',
+        title: 'AD-Mad',
+        venue: 'Seminar Hall',
+        category: 'NON-TECHNICAL',
+        desc: 'Creative reel-making and advertisement competition for assigned products and themes.',
+        eventId: 'event-8',
+        badge: 'NON-TECH',
+      },
+      {
         time: '04:30 PM – 05:00 PM',
-        code: '#02',
-        title: 'KBC Tech Quiz – Final',
+        code: '#07',
+        title: 'KBC – Final Round',
         venue: 'Main Auditorium',
-        category: 'QUIZ',
-        desc: 'Top qualifying teams face off on the main stage in high-stakes buzzer and lifeline championship rounds.',
-        eventId: 'event-2',
+        category: 'NON-TECHNICAL',
+        desc: 'Top qualifying teams face off on stage in buzzer and championship rounds.',
+        eventId: 'event-7',
         badge: 'STAGE FINALE',
       },
     ],
@@ -93,22 +103,32 @@ const SCHEDULE_DATA = [
     date: '22 DECEMBER 2026',
     window: '10:00 AM – 05:00 PM',
     duration: '7 Hours',
-    competitionsCount: '3 Competitions',
-    title: 'Digital Design & Innovation',
-    theme: 'PHASE_02 // DESIGN & SPRINT',
+    competitionsCount: '4 Competitions',
+    title: 'Design, Expo & Hackathon',
+    theme: 'DAY 02 // DESIGN, EXPO & SPRINT',
     accent: 'gold',
     summary:
-      'Precision PCB schematic routing, 3D parametric CAD modeling, and the flagship 24-hour Hackathon sprint kicking off in parallel.',
+      'PCB designing (PCB RIX), CAD modeling (DesignX), Project Expo (TechVista), and the 24-hour HACKFORGE hackathon.',
     events: [
       {
         time: '10:00 AM – 12:00 PM',
-        code: '#03',
-        title: 'PCB Designing',
+        code: '#06',
+        title: 'PCB RIX (PCB Designing)',
         venue: 'Electronics Computer Lab',
-        category: 'EDA / PCB',
-        desc: 'Design clean, DRC-verified printed circuit board schematics and multi-layer trace layouts using industrial EDA tools.',
-        eventId: 'event-3',
+        category: 'TECHNICAL',
+        desc: 'Design clean, verified printed circuit board schematics and trace layouts.',
+        eventId: 'event-6',
         badge: 'COMPETITION',
+      },
+      {
+        time: '10:30 AM – 01:00 PM',
+        code: '#02',
+        title: 'TechVista (The Project Expo)',
+        venue: 'Exhibition Hall',
+        category: 'TECHNICAL',
+        desc: 'Showcase working hardware and software prototypes to judges and visitors.',
+        eventId: 'event-2',
+        badge: 'PROJECT EXPO',
       },
       {
         time: '12:00 PM – 01:00 PM',
@@ -116,27 +136,27 @@ const SCHEDULE_DATA = [
         title: 'Lunch Break',
         venue: 'Campus',
         category: 'BREAK',
-        desc: 'Mid-day break and refreshment before afternoon CAD modeling and Hackathon sprint checkpoints.',
+        desc: 'Mid-day break and refreshment before afternoon CAD modeling and Hackathon checkpoints.',
         isBreak: true,
         badge: 'BREAK',
       },
       {
         time: '01:00 PM – 03:00 PM',
-        code: '#04',
-        title: 'CAD Modeling',
+        code: '#03',
+        title: 'DesignX (CAD Modeling)',
         venue: 'CAD / Mechanical Lab',
-        category: '3D DESIGN',
-        desc: 'Precision parametric 3D modeling, assembly constraints, and engineering drafting under timed specifications.',
-        eventId: 'event-4',
+        category: 'TECHNICAL',
+        desc: 'Precision 2D and 3D CAD modeling and drafting under timed specifications.',
+        eventId: 'event-3',
         badge: 'COMPETITION',
       },
       {
         time: '03:00 PM – 05:00 PM',
         code: '#01',
-        title: 'Hackathon – Development Sprint',
+        title: 'HACKFORGE (The Hackathon) – Sprint',
         venue: 'IT Computing Labs',
-        category: '24HR HACK',
-        desc: 'Dedicated afternoon development sprint & mentor checkpoints (part of the continuous 24-hour Hackathon running 22 Dec, 10 AM – 23 Dec, 10 AM).',
+        category: 'TECHNICAL',
+        desc: 'Afternoon development sprint and mentor checkpoints (part of the 24-hour HACKFORGE running 22 Dec, 10 AM – 23 Dec, 10 AM).',
         eventId: 'event-1',
         badge: '24HR SPRINT',
       },
@@ -148,8 +168,8 @@ const HACKATHON_MILESTONES = [
   {
     step: '01',
     time: '22 DEC 2026 · 10:00 AM',
-    label: 'Hackathon Kickoff',
-    detail: 'Problem statements live. Runs in parallel with PCB & CAD in a separate lab.',
+    label: 'HACKFORGE Kickoff',
+    detail: 'Problem statements live. Runs in parallel with PCB RIX, TechVista & DesignX in a separate lab.',
   },
   {
     step: '02',
@@ -166,8 +186,8 @@ const HACKATHON_MILESTONES = [
 ];
 
 const DISTRIBUTION_ROWS = [
-  { day: '21 December 2026', focus: 'Physical Engineering Battles', events: '3 competitions', duration: '6 hours' },
-  { day: '22 December 2026', focus: 'Digital Design & Innovation', events: '3 competitions', duration: '7 hours' },
+  { day: '21 December 2026', focus: 'Engineering & Stage Battles', events: '4 competitions', duration: '6 hours' },
+  { day: '22 December 2026', focus: 'Design, Expo & Hackathon', events: '4 competitions', duration: '7 hours' },
 ];
 
 export default function SchedulePage() {
@@ -191,7 +211,7 @@ export default function SchedulePage() {
                 Symposium Schedule
               </h1>
               <p className="font-sans text-sm sm:text-lg text-[#bac9cc] max-w-2xl leading-relaxed mt-1">
-                All 6 flagship competitions arranged across two action-packed days — keeping core lab battles within daily timings while the 24-hour Hackathon runs continuously in parallel.
+                All 8 competitions arranged across two action-packed days — keeping core events within daily timings while HACKFORGE runs continuously in parallel.
               </p>
             </div>
 
@@ -326,7 +346,7 @@ export default function SchedulePage() {
               </div>
 
               <span className="font-mono text-[11px] text-[#bac9cc] uppercase tracking-wider hidden sm:inline">
-                [6 COMPETITIONS • PARALLEL 24HR HACKATHON]
+                [8 COMPETITIONS • PARALLEL 24HR HACKATHON]
               </span>
             </div>
 
@@ -485,7 +505,7 @@ export default function SchedulePage() {
                     Continuous 24-Hour Hackathon Arrangement
                   </h2>
                   <p className="font-sans text-xs sm:text-sm text-[#bac9cc] leading-relaxed">
-                    Because a 24-hour hackathon cannot be completed inside the 3:00 PM – 5:00 PM slot alone, the Hackathon runs in parallel with PCB Designing &amp; CAD Modeling in a dedicated IT Computing Lab.
+                    Because a 24-hour hackathon cannot be completed inside the 3:00 PM – 5:00 PM slot alone, HACKFORGE runs in parallel with PCB RIX, TechVista &amp; DesignX in a dedicated IT Computing Lab.
                   </p>
                 </div>
 
@@ -564,7 +584,7 @@ export default function SchedulePage() {
               </div>
 
               <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                <span className="text-[#c3f5ff] font-bold">TOTAL: 6 COMPETITIONS</span>
+                <span className="text-[#c3f5ff] font-bold">TOTAL: 8 COMPETITIONS</span>
                 <span className="text-[#00e5ff] font-extrabold">13 HOURS</span>
               </div>
             </div>
@@ -600,7 +620,7 @@ export default function SchedulePage() {
                   Live Round Announcements
                 </h4>
                 <p className="text-xs sm:text-sm text-[#bac9cc] leading-relaxed">
-                  Lab allocations, KBC Tech Quiz qualifier shortlists, and Hackathon jury slots will be announced live at the Main Auditorium and ETAS Helpdesk.
+                  Lab allocations, KBC qualifier shortlists, and HACKFORGE jury slots will be announced live at the Main Auditorium and ETAS Helpdesk.
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-[#ffd799] flex items-center gap-1.5">
