@@ -12,14 +12,14 @@ export const events = [
     tagline: "The Hackathon — Build. Innovate. Solve.",
     registrationType: "team",
     code: "HACK",
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
 
     description:
       "A high-energy hackathon where participants transform innovative ideas into practical solutions for real-world problems.",
 
     fullDescription:
-      "HACKFORGE is Srijan's hackathon platform for students to turn ideas into impactful solutions. Participants work individually or in teams to identify problems, develop innovative approaches, and build functional prototypes within the given duration. The event focuses on creativity, problem-solving, technical implementation, teamwork, and presentation.",
+      "HACKFORGE is Srijan's hackathon platform for students to turn ideas into impactful solutions. Participants work in teams of 2 to 4 members to identify problems, develop innovative approaches, and build functional prototypes within the given duration. The event focuses on creativity, problem-solving, technical implementation, teamwork, and presentation.",
 
     icon: "Code2",
 
@@ -30,12 +30,12 @@ export const events = [
 
     date: "To be announced",
     venue: "To be announced",
-    teamSize: "1–4 members",
+    teamSize: "2–4 members",
     prizePool: "₹5,000",
 
     rules: [
       "Participants must register within the specified registration period.",
-      "Each team can have 1 to 4 members.",
+      "Each team must have 2 to 4 members.",
       "Participants must develop their solution within the given hackathon duration.",
       "The submitted solution should address the given problem statement or challenge.",
       "Teams may use appropriate technologies, frameworks, APIs, and development tools as permitted by the organizers.",
@@ -67,7 +67,7 @@ export const events = [
     tagline: "The Project Expo — Showcase. Inspire. Impact.",
     registrationType: "team",
     code: "EXPO",
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
 
     description:
@@ -176,7 +176,7 @@ export const events = [
     tagline: "The Bridge Making — Design. Build. Test.",
     registrationType: "team",
     code: "BRG",
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
 
     description:
@@ -194,7 +194,7 @@ export const events = [
 
     date: "To be announced",
     venue: "To be announced",
-    teamSize: "1–4 members",
+    teamSize: "2–4 members",
     prizePool: "₹3,000",
 
     rules: [
@@ -404,7 +404,7 @@ export const events = [
     tagline: "Shoot. Edit. Advertise.",
     registrationType: "team",
     code: "ADMAD",
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
 
     description:
@@ -422,7 +422,7 @@ export const events = [
 
     date: "To be announced",
     venue: "To be announced",
-    teamSize: "1–4 members",
+    teamSize: "2–4 members",
     prizePool: "₹3,000",
 
     rules: [

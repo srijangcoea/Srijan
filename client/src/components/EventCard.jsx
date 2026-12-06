@@ -23,8 +23,8 @@ const EVENT_CONFIGS = {
     iconColor: '#22e5ff',
     prize: '₹5,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: '1–4 Members',
-    chips: ['Hackathon', 'Team 1–4', 'Prototype']
+    team: '2–4 Members',
+    chips: ['Hackathon', 'Team 2–4', 'Prototype']
   },
   'event-2': {
     tag: 'THE PROJECT EXPO',

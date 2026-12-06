@@ -8,9 +8,9 @@ export const initialEvents = [
     description:
       'A high-energy hackathon where participants transform innovative ideas into practical solutions for real-world problems.',
     fullDescription:
-      'HACKFORGE is Srijan\'s hackathon platform for students to turn ideas into impactful solutions. Participants work individually or in teams of up to 4 to build functional prototypes within the given time.',
+      'HACKFORGE is Srijan\'s hackathon platform for students to turn ideas into impactful solutions. Participants work in teams of 2 to 4 members to build functional prototypes within the given time.',
     registrationType: 'team',
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
     registrationOpen: true,
     brochure: '/brochures/event-1.pdf',
