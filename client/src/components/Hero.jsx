@@ -6,14 +6,17 @@ import {
   Zap,
   Radio,
   ArrowRight,
-  UserCheck
+  UserCheck,
+  Lock
 } from 'lucide-react';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
 /**
  * Modern High-Impact Hero Section for SRIJAN '26
  * Engineered precisely to the cyber-command telemetry design specification.
  */
 export default function Hero() {
+  const { registrationOpen, closureMessage } = useRegistrationStatus();
   // Live Countdown targeting 21 Dec 2026 11:00:00 IST
   const [timeLeft, setTimeLeft] = useState({
     days: '00',
@@ -269,14 +272,25 @@ export default function Hero() {
           </div>
 
           {/* Item 7: Dual Elevated Action Buttons */}
-          <div className="fade-seq-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-[460px] mx-auto mb-10">
-            <Link
-              to="/register"
-              className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-[#22e5ff] hover:bg-[#52eeff] text-[#00131c] font-sans text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_0_28px_rgba(34,229,255,0.45)] hover:shadow-[0_0_36px_rgba(34,229,255,0.7)] hover:-translate-y-0.5 active:translate-y-0 text-center"
-            >
-              <span>Register Now</span>
-              <UserCheck className="w-4 h-4" />
-            </Link>
+          <div className="fade-seq-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-[460px] mx-auto mb-6">
+            {registrationOpen ? (
+              <Link
+                to="/register"
+                className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-[#22e5ff] hover:bg-[#52eeff] text-[#00131c] font-sans text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_0_28px_rgba(34,229,255,0.45)] hover:shadow-[0_0_36px_rgba(34,229,255,0.7)] hover:-translate-y-0.5 active:translate-y-0 text-center"
+              >
+                <span>Register Now</span>
+                <UserCheck className="w-4 h-4" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-rose-950/60 border border-rose-500/40 text-rose-300 font-sans text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed opacity-80 text-center"
+              >
+                <Lock className="w-4 h-4" />
+                <span>Registration Closed</span>
+              </button>
+            )}
 
             <Link
               to="/events"
@@ -286,6 +300,13 @@ export default function Hero() {
               <ArrowRight className="w-4 h-4 text-[#22e5ff] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
+
+          {!registrationOpen && (
+            <div className="fade-seq-7 max-w-[540px] mx-auto mb-8 px-4 py-2.5 rounded-xl bg-rose-950/50 border border-rose-500/35 text-rose-200 text-xs sm:text-sm flex items-center justify-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              <span>{closureMessage}</span>
+            </div>
+          )}
 
         </div>
 

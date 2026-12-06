@@ -13,9 +13,11 @@ import {
   Zap,
   ShieldCheck,
   Clock,
-  Sparkles
+  Sparkles,
+  Lock
 } from 'lucide-react';
 import DynamicIcon from './DynamicIcon';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import toast from 'react-hot-toast';
 
 const PRIZE_MAP = {
@@ -41,6 +43,7 @@ const TAG_MAP = {
 };
 
 export default function EventDetails({ event, onOpenBrochure }) {
+  const { registrationOpen, closureMessage } = useRegistrationStatus();
   if (!event) return null;
 
   const prizeAmount =
@@ -99,9 +102,19 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <span className="font-mono text-xs text-[#c3f5ff] bg-[#19202a] px-3 py-1 rounded border border-[#3b494c]/40 uppercase tracking-wide">
                 EVENT {event.number} // {event.category}
               </span>
-              <span className="font-mono text-xs text-[#00daf3] bg-[#00e5ff]/10 px-3 py-1 rounded border border-[#00e5ff]/30 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
-                <span>REGISTRATION OPEN</span>
+              <span
+                className={`font-mono text-xs px-3 py-1 rounded border flex items-center gap-1.5 ${
+                  registrationOpen
+                    ? 'text-[#00daf3] bg-[#00e5ff]/10 border-[#00e5ff]/30'
+                    : 'text-rose-300 bg-rose-500/10 border-rose-500/30'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    registrationOpen ? 'bg-[#00e5ff] animate-pulse' : 'bg-rose-400'
+                  }`}
+                />
+                <span>{registrationOpen ? 'REGISTRATION OPEN' : 'REGISTRATION CLOSED'}</span>
               </span>
             </div>
 
@@ -131,13 +144,24 @@ export default function EventDetails({ event, onOpenBrochure }) {
 
         {/* Action Button Strip */}
         <div className="mt-8 pt-8 border-t border-[#3b494c]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <Link
-            to={`/register/${event.id}`}
-            className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_20px_rgba(0,229,255,0.4)] transition-all"
-          >
-            <Zap className="w-4 h-4 fill-current" />
-            <span>REGISTER NOW</span>
-          </Link>
+          {registrationOpen ? (
+            <Link
+              to={`/register/${event.id}`}
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_20px_rgba(0,229,255,0.4)] transition-all"
+            >
+              <Zap className="w-4 h-4 fill-current" />
+              <span>REGISTER NOW</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-rose-300 bg-rose-950/60 border border-rose-500/40 cursor-not-allowed opacity-85"
+            >
+              <Lock className="w-4 h-4" />
+              <span>REGISTRATION CLOSED</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -303,24 +327,51 @@ export default function EventDetails({ event, onOpenBrochure }) {
         <div className="space-y-6">
           
           {/* Direct Registration Callout Box */}
-          <div className="p-6 rounded-xl bg-gradient-to-b from-[#151c26] to-[#19202a] border border-[#00e5ff]/30 shadow-[0_0_24px_rgba(0,229,255,0.1)]">
-            <div className="flex items-center gap-2 text-[#00daf3] font-mono text-xs font-bold uppercase mb-3">
-              <ShieldCheck className="w-4 h-4 text-[#00e5ff]" />
-              <span>Official Slot Reservation</span>
+          <div
+            className={`p-6 rounded-xl bg-gradient-to-b from-[#151c26] to-[#19202a] border ${
+              registrationOpen
+                ? 'border-[#00e5ff]/30 shadow-[0_0_24px_rgba(0,229,255,0.1)]'
+                : 'border-rose-500/35'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-2 font-mono text-xs font-bold uppercase mb-3 ${
+                registrationOpen ? 'text-[#00daf3]' : 'text-rose-400'
+              }`}
+            >
+              {registrationOpen ? (
+                <ShieldCheck className="w-4 h-4 text-[#00e5ff]" />
+              ) : (
+                <Lock className="w-4 h-4 text-rose-400" />
+              )}
+              <span>{registrationOpen ? 'Official Slot Reservation' : 'Registration Closed'}</span>
             </div>
             <h4 className="font-display font-bold text-lg text-white mb-2">
-              Secure Your Entry
+              {registrationOpen ? 'Secure Your Entry' : 'Registrations Paused'}
             </h4>
             <p className="text-xs sm:text-sm text-[#bac9cc] leading-relaxed mb-5">
-              Register online to confirm your participation and get your registration ID immediately.
+              {registrationOpen
+                ? 'Register online to confirm your participation and get your registration ID immediately.'
+                : closureMessage}
             </p>
-            <Link
-              to={`/register/${event.id}`}
-              className="w-full py-3 px-4 rounded-lg bg-[#00e5ff] hover:bg-[#00daf3] text-[#00363d] font-mono text-xs uppercase font-bold transition-all shadow-[0_0_14px_rgba(0,229,255,0.3)] flex items-center justify-center gap-2"
-            >
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Proceed to Registration</span>
-            </Link>
+            {registrationOpen ? (
+              <Link
+                to={`/register/${event.id}`}
+                className="w-full py-3 px-4 rounded-lg bg-[#00e5ff] hover:bg-[#00daf3] text-[#00363d] font-mono text-xs uppercase font-bold transition-all shadow-[0_0_14px_rgba(0,229,255,0.3)] flex items-center justify-center gap-2"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Proceed to Registration</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full py-3 px-4 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-300 font-mono text-xs uppercase font-bold cursor-not-allowed opacity-80 flex items-center justify-center gap-2"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Registration Closed</span>
+              </button>
+            )}
           </div>
 
           {/* Coordinators */}

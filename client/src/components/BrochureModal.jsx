@@ -1,8 +1,10 @@
 import React from 'react';
-import { X, Clock, AlertCircle, ArrowRight, Zap } from 'lucide-react';
+import { X, Clock, AlertCircle, Zap, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
 export default function BrochureModal({ isOpen, onClose, event }) {
+  const { registrationOpen } = useRegistrationStatus();
   if (!isOpen || !event) return null;
 
   return (
@@ -60,14 +62,25 @@ export default function BrochureModal({ isOpen, onClose, event }) {
           >
             Dismiss
           </button>
-          <Link
-            to={`/register/${event.id}`}
-            onClick={onClose}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-mono uppercase font-bold text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_16px_rgba(0,229,255,0.4)] transition-all"
-          >
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            <span>Register Now</span>
-          </Link>
+          {registrationOpen ? (
+            <Link
+              to={`/register/${event.id}`}
+              onClick={onClose}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-mono uppercase font-bold text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_16px_rgba(0,229,255,0.4)] transition-all"
+            >
+              <Zap className="w-3.5 h-3.5 fill-current" />
+              <span>Register Now</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-mono uppercase font-bold text-rose-300 bg-rose-950/60 border border-rose-500/40 cursor-not-allowed opacity-80"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Registration Closed</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

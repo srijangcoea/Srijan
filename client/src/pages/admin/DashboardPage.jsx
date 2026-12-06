@@ -28,6 +28,7 @@ import StatCard from '../../components/admin/StatCard';
 import ChartCard from '../../components/admin/ChartCard';
 import DetailDrawer from '../../components/admin/DetailDrawer';
 import { getDashboardStats, getCachedData } from '../../services/adminService';
+import { useRegistrationStatus } from '../../contexts/RegistrationStatusContext';
 import { notify } from '../../utils/toast';
 
 const EVENT_PALETTE = [
@@ -89,6 +90,7 @@ export default function DashboardPage() {
   const [error, setError] = useState(null);
   const [trendMode, setTrendMode] = useState('daily'); // 'daily' | 'cumulative'
   const navigate = useNavigate();
+  const { registrationOpen } = useRegistrationStatus();
 
   const fetchStats = async (force = false) => {
     try {
@@ -172,7 +174,18 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => navigate('/admin/registration-control')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition-colors ${
+              registrationOpen
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${registrationOpen ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+            <span>{registrationOpen ? 'Registrations: OPEN' : 'Registrations: CLOSED'}</span>
+          </button>
           <button
             onClick={handleRefresh}
             disabled={refreshing}

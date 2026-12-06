@@ -15,11 +15,13 @@ import {
   Sparkles,
   CheckCircle2,
   ArrowRight,
-  Layers
+  Layers,
+  Lock
 } from 'lucide-react';
 import CTASection from '../components/CTASection';
 import PageTransition from '../components/PageTransition';
 import Reveal from '../components/Reveal';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
 const SCHEDULE_DATA = [
   {
@@ -192,6 +194,7 @@ const DISTRIBUTION_ROWS = [
 
 export default function SchedulePage() {
   const [activeDayIndex, setActiveDayIndex] = useState('all'); // 'all' | 0 | 1
+  const { registrationOpen, closureMessage } = useRegistrationStatus();
 
   return (
     <PageTransition>
@@ -231,8 +234,16 @@ export default function SchedulePage() {
             </div>
           </div>
 
-          {/* ================================================================== */}
-          {/* 2. 2-DAY OVERVIEW CARDS                                            */}
+          {/* 2. 2-DAY OVERVIEW CARDS */}
+          {!registrationOpen && (
+            <div className="mb-8 p-4 rounded-2xl bg-rose-950/50 border border-rose-500/35 text-rose-200 flex items-center gap-3 text-xs sm:text-sm">
+              <Lock className="w-4 h-4 text-rose-400 shrink-0" />
+              <span>
+                <strong className="font-mono uppercase text-rose-300 mr-2">Registrations Closed:</strong>
+                {closureMessage}
+              </span>
+            </div>
+          )}
           {/* ================================================================== */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 mb-12 sm:mb-14">
             {SCHEDULE_DATA.map((dayItem, index) => {
@@ -461,13 +472,24 @@ export default function SchedulePage() {
                                       >
                                         Guidelines
                                       </Link>
-                                      <Link
-                                        to={`/register/${evt.eventId}`}
-                                        className="px-4 py-2 rounded-lg bg-[#00e5ff] text-[#00131c] font-mono text-xs uppercase font-bold hover:bg-[#52eeff] shadow-[0_0_14px_rgba(34,229,255,0.35)] transition-all flex items-center gap-1.5"
-                                      >
-                                        <Zap className="w-3.5 h-3.5 fill-current" />
-                                        <span>Register</span>
-                                      </Link>
+                                      {registrationOpen ? (
+                                        <Link
+                                          to={`/register/${evt.eventId}`}
+                                          className="px-4 py-2 rounded-lg bg-[#00e5ff] text-[#00131c] font-mono text-xs uppercase font-bold hover:bg-[#52eeff] shadow-[0_0_14px_rgba(34,229,255,0.35)] transition-all flex items-center gap-1.5"
+                                        >
+                                          <Zap className="w-3.5 h-3.5 fill-current" />
+                                          <span>Register</span>
+                                        </Link>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          disabled
+                                          className="px-4 py-2 rounded-lg bg-rose-950/60 border border-rose-500/35 text-rose-300 font-mono text-xs uppercase font-bold cursor-not-allowed opacity-80 flex items-center gap-1.5"
+                                        >
+                                          <Lock className="w-3.5 h-3.5" />
+                                          <span>Closed</span>
+                                        </button>
+                                      )}
                                     </>
                                   ) : (
                                     <span className="font-mono text-[11px] text-slate-400 px-3 py-1.5 bg-[#0d141d] rounded-lg border border-white/10">
@@ -516,13 +538,24 @@ export default function SchedulePage() {
                   >
                     Hackathon Details
                   </Link>
-                  <Link
-                    to="/register/event-1"
-                    className="px-5 py-2.5 rounded-xl font-mono text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_18px_rgba(34,229,255,0.45)] transition-all flex items-center gap-1.5"
-                  >
-                    <Zap className="w-3.5 h-3.5 fill-current" />
-                    <span>Register Team</span>
-                  </Link>
+                  {registrationOpen ? (
+                    <Link
+                      to="/register/event-1"
+                      className="px-5 py-2.5 rounded-xl font-mono text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_18px_rgba(34,229,255,0.45)] transition-all flex items-center gap-1.5"
+                    >
+                      <Zap className="w-3.5 h-3.5 fill-current" />
+                      <span>Register Team</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="px-5 py-2.5 rounded-xl font-mono text-xs uppercase font-bold text-rose-300 bg-rose-950/60 border border-rose-500/35 cursor-not-allowed opacity-80 flex items-center gap-1.5"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Registration Closed</span>
+                    </button>
+                  )}
                 </div>
               </div>
 

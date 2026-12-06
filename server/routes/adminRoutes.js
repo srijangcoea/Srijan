@@ -11,6 +11,7 @@ import {
   getAttendance,
   getAttendanceStats,
 } from '../controllers/attendanceController.js';
+import { updateRegistrationSettings } from '../controllers/settingsController.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { protect, superAdminOnly } from '../middleware/auth.js';
 
@@ -37,6 +38,9 @@ router.post('/registrations/bulk-delete', bulkDeleteRegistrations);
 router.post('/attendance/mark', markAttendance);
 router.get('/attendance', getAttendance);
 router.get('/attendance/stats', getAttendanceStats);
+
+// Registration Control Settings
+router.patch('/settings/registration', updateRegistrationSettings);
 
 // Activity log
 router.get('/activity-log', async (req, res) => {

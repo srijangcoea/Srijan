@@ -12,9 +12,11 @@ import {
   Instagram
 } from 'lucide-react';
 import { siteConfig } from '../data/events';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import sMarkImg from '../assets/srijan-s-mark.png';
 
 export default function Footer() {
+  const { registrationOpen } = useRegistrationStatus();
   // Interactive Easter egg state (Clicking logo 5 times)
   const [clickCount, setClickCount] = useState(0);
   const [easterEggActive, setEasterEggActive] = useState(false);
@@ -182,13 +184,20 @@ export default function Footer() {
                 </li>
               ))}
               <li>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 text-[#22e5ff] font-medium hover:text-white transition-colors group"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff] group-hover:scale-125 transition-transform" />
-                  <span>Register for Events</span>
-                </Link>
+                {registrationOpen ? (
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-2 text-[#22e5ff] font-medium hover:text-white transition-colors group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff] group-hover:scale-125 transition-transform" />
+                    <span>Register for Events</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-rose-400/80 font-medium cursor-not-allowed">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                    <span>Registrations Closed</span>
+                  </span>
+                )}
               </li>
             </ul>
           </Reveal>

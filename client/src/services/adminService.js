@@ -355,6 +355,26 @@ export const updateAdminEvent = async (id, data) => {
   return result;
 };
 
+// ─── Registration Control Settings ──────────────────────────────────────────
+export const getRegistrationSettings = async () => {
+  const res = await fetch(`${API_BASE}/settings/registration?_t=${Date.now()}`, {
+    cache: 'no-store',
+    headers: { 'Cache-Control': 'no-cache' },
+  });
+  return handleResponse(res);
+};
+
+export const updateRegistrationSettings = async (payload) => {
+  const res = await fetch(`${API_BASE}/admin/settings/registration`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const data = await handleResponse(res);
+  invalidateAdminCache('dashboard', 'events');
+  return data;
+};
+
 // ─── Pre-warm all core admin datasets in parallel ───────────────────────────
 export const prefetchAdminData = () => {
   Promise.allSettled([

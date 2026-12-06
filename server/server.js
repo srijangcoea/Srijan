@@ -5,9 +5,11 @@ import cors from 'cors';
 import { connectDB, checkDBConnection } from './config/db.js';
 import { ensureDefaultAdmin } from './controllers/adminController.js';
 import { syncEventsWithSeed } from './controllers/eventController.js';
+import { getOrCreateRegistrationSettings } from './controllers/settingsController.js';
 import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
@@ -46,7 +48,11 @@ const ensureInitialized = async () => {
     initPromise = (async () => {
       const connected = checkDBConnection() ? true : await connectDB();
       if (connected && !initialized) {
-        await Promise.all([ensureDefaultAdmin(), syncEventsWithSeed()]);
+        await Promise.all([
+          ensureDefaultAdmin(),
+          syncEventsWithSeed(),
+          getOrCreateRegistrationSettings(),
+        ]);
         initialized = true;
       }
     })().finally(() => {
@@ -76,6 +82,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/events', eventRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Error Handling Middlewares
 app.use(notFoundHandler);

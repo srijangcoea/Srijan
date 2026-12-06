@@ -3,6 +3,8 @@ import { Event } from '../models/Event.js';
 import { initialEvents } from '../data/seedData.js';
 import { generateRegistrationId } from '../utils/generateRegistrationId.js';
 import { checkDBConnection } from '../config/db.js';
+import { getOrCreateRegistrationSettings } from './settingsController.js';
+import { DEFAULT_CLOSURE_MESSAGE } from '../models/SiteSettings.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
@@ -193,6 +195,16 @@ export const createRegistration = async (req, res, next) => {
       });
     }
 
+    // Block API submissions when global registration is closed
+    const regSettings = await getOrCreateRegistrationSettings();
+    if (regSettings && regSettings.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        registrationClosed: true,
+        message: regSettings.closureMessage || DEFAULT_CLOSURE_MESSAGE,
+      });
+    }
+
     const {
       eventId,
       registrationType,
@@ -207,15 +219,13 @@ export const createRegistration = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Event ID is required.' });
     }
 
-    // Find Event definition (DB or fallback seed)
+    // Find Event definition (prefer exact slug match before code fallback)
     const cleanEventId = String(eventId).trim().toLowerCase();
-    let event = await Event.findOne({
-      $or: [
-        { slug: cleanEventId },
-        { slug: `event-${cleanEventId}` },
-        { code: cleanEventId.toUpperCase() },
-      ],
-    }).lean();
+    let event =
+      (await Event.findOne({
+        $or: [{ slug: cleanEventId }, { slug: `event-${cleanEventId}` }],
+      }).lean()) ||
+      (await Event.findOne({ code: cleanEventId.toUpperCase() }).lean());
 
     if (!event) {
       event = initialEvents.find(
@@ -228,6 +238,14 @@ export const createRegistration = async (req, res, next) => {
 
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
+    }
+
+    if (event.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        registrationClosed: true,
+        message: `Registrations for ${event.name} are currently closed.`,
+      });
     }
 
     const isTeam =

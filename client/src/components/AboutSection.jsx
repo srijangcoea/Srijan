@@ -10,9 +10,11 @@ import {
   CheckCircle2,
   Building2,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Lock
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import sMarkImg from '../assets/srijan-s-mark.png';
 
 /**
@@ -21,6 +23,7 @@ import sMarkImg from '../assets/srijan-s-mark.png';
  * from the specification image, styled to Srijan 2026's dark navy & cyan theme.
  */
 export default function AboutSection() {
+  const { registrationOpen } = useRegistrationStatus();
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -259,9 +262,19 @@ export default function AboutSection() {
                 <span className="text-[11px] font-mono text-[#93a4b8] font-bold">
                   REGISTRATIONS:
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#22e5ff]/15 border border-[#22e5ff]/40 text-[#22e5ff] text-[10px] font-mono font-bold shadow-[0_0_12px_rgba(34,229,255,0.25)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] animate-ping" />
-                  OPEN NOW
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[10px] font-mono font-bold ${
+                    registrationOpen
+                      ? 'bg-[#22e5ff]/15 border border-[#22e5ff]/40 text-[#22e5ff] shadow-[0_0_12px_rgba(34,229,255,0.25)]'
+                      : 'bg-rose-500/15 border border-rose-500/40 text-rose-300'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      registrationOpen ? 'bg-[#22e5ff] animate-ping' : 'bg-rose-400'
+                    }`}
+                  />
+                  {registrationOpen ? 'OPEN NOW' : 'CLOSED'}
                 </span>
               </div>
             </div>
@@ -282,13 +295,24 @@ export default function AboutSection() {
               <span>EXPLORE ALL EVENTS</span>
               <ArrowRight className="w-4 h-4 text-[#22e5ff]" />
             </Link>
-            <Link
-              to="/register"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_20px_rgba(34,229,255,0.5)] transition-all"
-            >
-              <Sparkles className="w-4 h-4 fill-current" />
-              <span>REGISTER NOW</span>
-            </Link>
+            {registrationOpen ? (
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_20px_rgba(34,229,255,0.5)] transition-all"
+              >
+                <Sparkles className="w-4 h-4 fill-current" />
+                <span>REGISTER NOW</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-500/40 cursor-not-allowed opacity-80"
+              >
+                <Lock className="w-4 h-4" />
+                <span>REGISTRATION CLOSED</span>
+              </button>
+            )}
           </div>
         </motion.div>
       </motion.div>

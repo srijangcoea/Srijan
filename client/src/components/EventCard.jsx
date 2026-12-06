@@ -10,8 +10,10 @@ import {
   Layers,
   HelpCircle,
   Megaphone,
-  ChevronRight
+  ChevronRight,
+  Lock
 } from 'lucide-react';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
 const EVENT_CONFIGS = {
   'event-1': {
@@ -101,6 +103,7 @@ const EVENT_CONFIGS = {
  * Precision-scaled to fit within 2-column mobile layouts and 3-column desktop layouts.
  */
 export default function EventCard({ event }) {
+  const { registrationOpen } = useRegistrationStatus();
   if (!event) return null;
 
   const config = EVENT_CONFIGS[event.id] || {
@@ -151,8 +154,14 @@ export default function EventCard({ event }) {
               </span>
               <div className="flex items-center gap-1 mt-0.5">
                 <span className="relative flex h-1.5 w-1.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22e5ff] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#22e5ff]" />
+                  {registrationOpen && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22e5ff] opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-1.5 w-1.5 ${
+                      registrationOpen ? 'bg-[#22e5ff]' : 'bg-rose-400'
+                    }`}
+                  />
                 </span>
                 <span className="font-mono text-[8px] sm:text-[10px] text-slate-300 tracking-wide font-medium truncate">
                   {config.team}
@@ -231,14 +240,25 @@ export default function EventCard({ event }) {
             <ChevronRight className="w-3 h-3 hidden sm:inline" />
           </Link>
 
-          <Link
-            to={`/register/${event.id}`}
-            className="group/btn py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_15px_rgba(34,229,255,0.45)] hover:shadow-[0_0_25px_rgba(34,229,255,0.75)] flex items-center justify-center gap-1 transition-all active:scale-95 text-center tracking-wider overflow-hidden relative truncate"
-          >
-            <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[180%] -skew-x-[24deg] bg-white/40 transition-transform duration-700 group-hover/btn:translate-x-[450%]" />
-            <Zap className="w-3 h-3 fill-current shrink-0" />
-            <span className="truncate">Register</span>
-          </Link>
+          {registrationOpen ? (
+            <Link
+              to={`/register/${event.id}`}
+              className="group/btn py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_15px_rgba(34,229,255,0.45)] hover:shadow-[0_0_25px_rgba(34,229,255,0.75)] flex items-center justify-center gap-1 transition-all active:scale-95 text-center tracking-wider overflow-hidden relative truncate"
+            >
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[180%] -skew-x-[24deg] bg-white/40 transition-transform duration-700 group-hover/btn:translate-x-[450%]" />
+              <Zap className="w-3 h-3 fill-current shrink-0" />
+              <span className="truncate">Register</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-rose-300 bg-rose-950/60 border border-rose-500/35 flex items-center justify-center gap-1 cursor-not-allowed opacity-80 text-center tracking-wider truncate"
+            >
+              <Lock className="w-3 h-3 shrink-0" />
+              <span className="truncate">Closed</span>
+            </button>
+          )}
         </div>
 
       </div>

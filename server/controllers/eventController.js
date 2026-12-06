@@ -58,11 +58,16 @@ export const getEvents = async (req, res, next) => {
       });
     }
 
-    let events = await Event.find().sort({ slug: 1 }).lean();
+    const canonicalSlugs = initialEvents.map((e) => e.slug);
+    let events = await Event.find({ slug: { $in: canonicalSlugs } })
+      .sort({ slug: 1 })
+      .lean();
 
     if (!events || events.length < initialEvents.length) {
       await syncEventsWithSeed();
-      events = await Event.find().sort({ slug: 1 }).lean();
+      events = await Event.find({ slug: { $in: canonicalSlugs } })
+        .sort({ slug: 1 })
+        .lean();
     }
 
     res.status(200).json({
