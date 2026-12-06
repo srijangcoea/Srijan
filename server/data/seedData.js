@@ -30,7 +30,7 @@ export const initialEvents = [
     fullDescription:
       'TechVista is Srijan\'s Project Expo providing students with a stage to demonstrate their working prototypes, research models, and innovative engineering projects.',
     registrationType: 'team',
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
     registrationOpen: true,
     brochure: '/brochures/event-2.pdf',
@@ -70,7 +70,7 @@ export const initialEvents = [
     fullDescription:
       'BridgeCraft is Srijan\'s bridge making challenge that tests participants\' understanding of structural design, load distribution, stability, and material efficiency.',
     registrationType: 'team',
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
     registrationOpen: true,
     brochure: '/brochures/event-4.pdf',
@@ -150,7 +150,7 @@ export const initialEvents = [
     fullDescription:
       'AD-Mad is a non-technical reel-making and advertisement competition that brings out creativity, storytelling, video editing, and marketing skills for teams of 1 to 4 members.',
     registrationType: 'team',
-    minTeamSize: 1,
+    minTeamSize: 2,
     maxTeamSize: 4,
     registrationOpen: true,
     brochure: '/brochures/event-8.pdf',

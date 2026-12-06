@@ -363,6 +363,7 @@ export default function RegistrationForm({ eventsList = [] }) {
                       <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
                         Number of Participants <span className="text-[#22e5ff]">*</span>
                       </label>
+                      <input type="hidden" {...register('teamSize', { valueAsNumber: true })} />
                       <div className="flex items-center gap-2">
                         {Array.from(
                           { length: maxSlots - minSlots + 1 },

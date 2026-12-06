@@ -248,8 +248,13 @@ export const createRegistration = async (req, res, next) => {
       });
     }
 
+    const minSizeAllowed = event.minTeamSize ?? 1;
+    const teamMembersList = Array.isArray(members) ? members : [];
+    const isSoloRequest =
+      registrationType === 'individual' ||
+      (teamMembersList.length === 0 && !teamName?.trim());
     const isTeam =
-      registrationType === 'individual' && (event.minTeamSize || 1) === 1
+      isSoloRequest && minSizeAllowed <= 1
         ? false
         : event.registrationType === 'team' || registrationType === 'team';
     const eventCode = (event.code || getEventCodeFromSlug(event.slug)).toUpperCase();
@@ -309,11 +314,15 @@ export const createRegistration = async (req, res, next) => {
 
       // Check duplicate in DB for this competition
       const existing = await Registration.findOne({
-        ...eventMatchQuery,
-        $or: [
-          { 'teamLeader.email': { $in: allEmails } },
-          { 'members.email': { $in: allEmails } },
-          { 'participant.email': { $in: allEmails } },
+        $and: [
+          eventMatchQuery,
+          {
+            $or: [
+              { 'teamLeader.email': { $in: allEmails } },
+              { 'members.email': { $in: allEmails } },
+              { 'participant.email': { $in: allEmails } },
+            ],
+          },
         ],
       }).lean();
 
@@ -366,11 +375,15 @@ export const createRegistration = async (req, res, next) => {
       const email = personData.email.trim().toLowerCase();
 
       const existing = await Registration.findOne({
-        ...eventMatchQuery,
-        $or: [
-          { 'participant.email': email },
-          { 'teamLeader.email': email },
-          { 'members.email': email },
+        $and: [
+          eventMatchQuery,
+          {
+            $or: [
+              { 'participant.email': email },
+              { 'teamLeader.email': email },
+              { 'members.email': email },
+            ],
+          },
         ],
       }).lean();
 

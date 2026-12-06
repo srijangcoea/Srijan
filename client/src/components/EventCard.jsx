@@ -33,8 +33,8 @@ const EVENT_CONFIGS = {
     iconColor: '#38bdf8',
     prize: '₹4,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: '1–4 Members / Solo',
-    chips: ['Project Expo', 'Live Demo', 'Team 1–4']
+    team: '2–4 Members',
+    chips: ['Project Expo', 'Live Demo', 'Team 2–4']
   },
   'event-3': {
     tag: 'CAD MODELING',
@@ -53,8 +53,8 @@ const EVENT_CONFIGS = {
     iconColor: '#ffd799',
     prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: '1–4 Members',
-    chips: ['Load Testing', 'Bridge Design', 'Team 1–4']
+    team: '2–4 Members',
+    chips: ['Load Testing', 'Bridge Design', 'Team 2–4']
   },
   'event-5': {
     tag: 'THE CIRCUIT MAKING',
@@ -93,8 +93,8 @@ const EVENT_CONFIGS = {
     iconColor: '#f59e0b',
     prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: '1–4 Members',
-    chips: ['Reel Making', 'Ad Creation', 'Team 1–4']
+    team: '2–4 Members',
+    chips: ['Reel Making', 'Ad Creation', 'Team 2–4']
   }
 };
 
