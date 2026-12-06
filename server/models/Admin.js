@@ -10,8 +10,6 @@ const adminSchema = new mongoose.Schema(
     },
     userId: {
       type: String,
-      unique: true,
-      sparse: true,
       trim: true,
       lowercase: true,
     },

@@ -17,7 +17,16 @@ const getAuthHeaders = () => {
 };
 
 const handleResponse = async (res) => {
-  const data = await res.json();
+  const rawText = await res.text();
+  let data = {};
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
+      throw new Error('Backend server is waking up or temporarily unavailable. Please try again in a few seconds.');
+    }
+    throw new Error(`Unexpected server response (HTTP ${res.status}).`);
+  }
   if (!res.ok) {
     throw new Error(data.message || `Request failed with status ${res.status}`);
   }
@@ -114,11 +123,16 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 // ─── Auth ──────────────────────────────────────────────
 export const adminLogin = async (email, password) => {
   invalidateAdminCache();
-  const res = await fetch(`${API_BASE}/admin/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch {
+    throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);
+  }
   return handleResponse(res);
 };
 
