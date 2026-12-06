@@ -70,7 +70,7 @@ export default function Home() {
                 // FEATURED_EVENTS_CATALOG
               </span>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#dce3f0] font-bold tracking-tight">
-                Flagship Competitions
+                Competitions
               </h2>
             </div>
             
