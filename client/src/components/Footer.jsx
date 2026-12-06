@@ -5,29 +5,16 @@ import {
   Mail,
   MapPin,
   Calendar,
-  Sparkles,
-  ArrowRight,
   ArrowUp,
-  CheckCircle2,
   Terminal,
-  ExternalLink,
   Heart,
   Shield,
-  Layers,
-  Award,
-  HelpCircle,
-  Users,
   Instagram
 } from 'lucide-react';
-import { events, siteConfig } from '../data/events';
+import { siteConfig } from '../data/events';
 import sMarkImg from '../assets/srijan-s-mark.png';
 
 export default function Footer() {
-  // Newsletter subscription state
-  const [email, setEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
-  const [newsletterError, setNewsletterError] = useState('');
-
   // Interactive Easter egg state (Clicking logo 5 times)
   const [clickCount, setClickCount] = useState(0);
   const [easterEggActive, setEasterEggActive] = useState(false);
@@ -71,34 +58,6 @@ export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  // Newsletter submission handler
-  const handleNewsletterSubmit = (e) => {
-    e.preventDefault();
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      setNewsletterError('Please enter a valid email address');
-      return;
-    }
-
-    setNewsletterError('');
-    setNewsletterStatus('loading');
-
-    // Simulate API request delay
-    setTimeout(() => {
-      setNewsletterStatus('success');
-      setEmail('');
-      setTimeout(() => setNewsletterStatus('idle'), 5000);
-    }, 800);
-  };
-
-  // Sponsor placeholder logos
-  const sponsorPartners = [
-    { name: 'Quantum Cloud', role: 'Title Sponsor' },
-    { name: 'Apex AI Labs', role: 'Platform Partner' },
-    { name: 'CyberShield', role: 'Security Partner' },
-    { name: 'DevMatrix', role: 'Community Partner' },
-    { name: 'Starlight Tech', role: 'Media Partner' }
-  ];
 
   // Quick navigation links
   const quickLinks = [
@@ -255,69 +214,21 @@ export default function Footer() {
             </ul>
           </Reveal>
 
-          {/* Col 4: Newsletter & Contact (lg: 4 cols) */}
+          {/* Col 4: Contact & Socials (lg: 4 cols) */}
           <Reveal delay={270} className="lg:col-span-4 space-y-5">
             <div>
-              <h4 className="text-xs font-mono font-bold tracking-widest uppercase text-[#22e5ff] mb-1 flex items-center gap-1.5">
+              <h4 className="text-xs font-mono font-bold tracking-widest uppercase text-[#22e5ff] mb-2 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff]" />
-                Stay Updated
+                Connect With Us
               </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Subscribe for event updates, schedule changes, and important announcements.
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                Have questions about events or registrations? Reach out to the Srijan 2026 organizing team.
               </p>
-            </div>
 
-            {/* Newsletter Input */}
-            <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-              <div className="flex gap-2">
-                <div className="relative flex-grow">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="YourEmail@domain.com"
-                    aria-label="Newsletter email address"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#081522] border border-[#22e5ff]/20 rounded-lg text-slate-200 placeholder-slate-400 focus:outline-none focus:border-[#22e5ff] focus:ring-1 focus:ring-[#22e5ff] transition-colors"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
-                  className="px-4 py-2.5 bg-[#22e5ff] hover:bg-[#00daf3] disabled:opacity-60 text-[#00363d] font-bold rounded-lg text-xs transition-all flex items-center justify-center shrink-0 shadow-md shadow-[#22e5ff]/20 hover:shadow-[0_0_20px_rgba(34,229,255,0.4)]"
-                  aria-label="Subscribe to newsletter"
-                >
-                  {newsletterStatus === 'loading' ? (
-                    <span className="w-4 h-4 border-2 border-[#00363d]/40 border-t-[#00363d] rounded-full animate-spin" />
-                  ) : newsletterStatus === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#00363d]" />
-                  ) : (
-                    'Subscribe'
-                  )}
-                </button>
-              </div>
-
-              {newsletterError && (
-                <p className="text-[11px] text-rose-400">{newsletterError}</p>
-              )}
-
-              {newsletterStatus === 'success' && (
-                <p className="text-[11px] text-[#22e5ff] flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#22e5ff]" />
-                  You're registered for Srijan 2026 dispatches!
-                </p>
-              )}
-            </form>
-
-            {/* Contact Details & Social Icons Strip */}
-            <div className="pt-2 border-t border-white/5">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                  Connect & Socialize
-                </p>
+              <div className="mb-4">
                 <a
                   href={`mailto:${siteConfig.contactEmail || 'srijan.gcoea@gmail.com'}`}
-                  className="text-xs text-[#22e5ff] hover:text-[#22e5ff]/80 transition-colors flex items-center gap-1"
+                  className="text-xs text-[#22e5ff] hover:text-[#22e5ff]/80 transition-colors inline-flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{siteConfig.contactEmail || 'srijan.gcoea@gmail.com'}</span>
