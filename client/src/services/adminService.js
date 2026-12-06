@@ -112,12 +112,12 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 }
 
 // ─── Auth ──────────────────────────────────────────────
-export const adminLogin = async (userId, password) => {
+export const adminLogin = async (email, password) => {
   invalidateAdminCache();
   const res = await fetch(`${API_BASE}/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, password }),
+    body: JSON.stringify({ email, password }),
   });
   return handleResponse(res);
 };

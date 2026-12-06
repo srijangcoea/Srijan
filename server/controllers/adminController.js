@@ -2,13 +2,11 @@ import { Admin } from '../models/Admin.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { generateToken } from '../middleware/auth.js';
 
-const DEFAULT_ADMIN_USER_ID = (process.env.ADMIN_USER_ID || 'srijan_admin26').toLowerCase().trim();
-const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Srijan@ETAS#2026';
 const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'srijan.gcoea@gmail.com').toLowerCase().trim();
+const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Srijan@2026';
 
 /**
- * Ensures a super_admin account exists with a userId and strong password,
- * and upgrades any legacy super_admin missing a userId.
+ * Ensures a super_admin account exists with the configured Srijan email and password.
  */
 export const ensureDefaultAdmin = async () => {
   try {
@@ -17,7 +15,6 @@ export const ensureDefaultAdmin = async () => {
     if (!existingSuperAdmin) {
       await Admin.create({
         name: 'Srijan Admin',
-        userId: DEFAULT_ADMIN_USER_ID,
         email: DEFAULT_ADMIN_EMAIL,
         password: DEFAULT_ADMIN_PASSWORD,
         role: 'super_admin',
@@ -27,11 +24,14 @@ export const ensureDefaultAdmin = async () => {
       return;
     }
 
-    if (!existingSuperAdmin.userId) {
-      existingSuperAdmin.userId = DEFAULT_ADMIN_USER_ID;
+    const emailMismatch = existingSuperAdmin.email !== DEFAULT_ADMIN_EMAIL;
+    const passwordMismatch = !(await existingSuperAdmin.comparePassword(DEFAULT_ADMIN_PASSWORD));
+
+    if (emailMismatch || passwordMismatch) {
+      existingSuperAdmin.email = DEFAULT_ADMIN_EMAIL;
       existingSuperAdmin.password = DEFAULT_ADMIN_PASSWORD;
       await existingSuperAdmin.save();
-      console.log('🔐 [Auth] Migrated super_admin account to User ID login.');
+      console.log('🔐 [Auth] Updated super_admin credentials.');
     }
   } catch (err) {
     console.warn('⚠️ [Auth] Admin initialization check skipped:', err.message);
@@ -43,22 +43,24 @@ export const ensureDefaultAdmin = async () => {
  */
 export const loginAdmin = async (req, res) => {
   try {
-    const { userId, email, password } = req.body;
-    const identifier = (userId || email || '').toLowerCase().trim();
+    const { email, userId, password } = req.body;
+    const identifier = (email || userId || '').toLowerCase().trim();
 
     if (!identifier || !password) {
       return res.status(400).json({
         success: false,
-        message: 'User ID and password are required.',
+        message: 'Email and password are required.',
       });
     }
 
-    const admin = await Admin.findOne({ userId: identifier });
+    const admin = await Admin.findOne({
+      $or: [{ email: identifier }, { userId: identifier }],
+    });
 
     if (!admin || !(await admin.comparePassword(password))) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid User ID or password.',
+        message: 'Invalid email or password.',
       });
     }
 
@@ -124,7 +126,6 @@ export const seedAdmin = async (req, res) => {
 
     await Admin.create({
       name: 'Srijan Admin',
-      userId: DEFAULT_ADMIN_USER_ID,
       email: DEFAULT_ADMIN_EMAIL,
       password: DEFAULT_ADMIN_PASSWORD,
       role: 'super_admin',

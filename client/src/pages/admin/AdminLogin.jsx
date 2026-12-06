@@ -6,7 +6,7 @@ import { notify } from '../../utils/toast';
 import sMarkImg from '../../assets/srijan-s-mark.png';
 
 export default function AdminLogin() {
-  const [userId, setUserId] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,11 +24,11 @@ export default function AdminLogin() {
     setError('');
     setLoading(true);
     try {
-      await login(userId.trim(), password);
+      await login(email.trim(), password);
       notify.success('Welcome back!', 'Signed into Srijan Admin Console');
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
-      const errMsg = err.message || 'Invalid User ID or password';
+      const errMsg = err.message || 'Invalid email or password';
       setError(errMsg);
       notify.error('Authentication Failed', errMsg);
     } finally {
@@ -66,13 +66,13 @@ export default function AdminLogin() {
 
             <div>
               <label className="block text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
-                User ID
+                Email Address
               </label>
               <input
-                type="text"
-                name="srijan_admin_uid"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
+                type="email"
+                name="srijan_admin_email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 autoComplete="off"
                 readOnly
                 onFocus={(e) => e.target.removeAttribute('readonly')}

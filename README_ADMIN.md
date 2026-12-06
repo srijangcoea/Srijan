@@ -23,7 +23,7 @@ Designed with a blueprint/circuit cyber aesthetic matching the Srijan visual ide
 
 ## 🔐 Admin Authentication
 
-Admin access uses a private **User ID** and **Password** configured on the backend (`ADMIN_USER_ID`, `ADMIN_PASSWORD`). No default credentials or setup hints are exposed in the frontend UI.
+Admin access uses the configured admin **Email** and **Password** on the backend (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). No default credentials or setup hints are exposed in the frontend UI.
 
 ---
 
@@ -79,7 +79,7 @@ Srijan-2026/
 
 ### 1. Login (`/admin/login`)
 - Protected route entrance for authenticated admins.
-- User ID and password input with show/hide password toggle.
+- Email and password input with show/hide password toggle.
 
 ### 2. Dashboard (`/admin/dashboard`)
 - **KPI Row**: Total Registrations, Total Participants (including team members), Confirmed, Pending Review, Rejected, Registrations Today.
@@ -168,5 +168,5 @@ Open your browser to:
 ```text
 http://localhost:5173/admin/login
 ```
-Enter your configured admin **User ID** and **Password**, then press **Sign In** to access the dashboard.
+Enter your configured admin **Email** and **Password**, then press **Sign In** to access the dashboard.
 Keyboard shortcut: Press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere in the admin console to open the quick navigation Command Palette.

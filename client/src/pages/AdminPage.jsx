@@ -32,7 +32,7 @@ import {
 
 export default function AdminPage() {
   const { isAuthenticated, login, logout } = useAuth();
-  const [userId, setUserId] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -57,9 +57,9 @@ export default function AdminPage() {
     setAuthError('');
     setAuthLoading(true);
     try {
-      await login(userId.trim(), password);
+      await login(email.trim(), password);
     } catch (err) {
-      setAuthError(err.message || 'Invalid User ID or password.');
+      setAuthError(err.message || 'Invalid email or password.');
     } finally {
       setAuthLoading(false);
     }
@@ -217,16 +217,16 @@ export default function AdminPage() {
             SRIJAN 2026 Admin Portal
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mb-6">
-            Enter your User ID and password to view and manage event registrations.
+            Enter your email and password to view and manage event registrations.
           </p>
 
           <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
             <div>
               <input
-                type="text"
-                name="srijan_admin_uid"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
+                type="email"
+                name="srijan_admin_email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 autoComplete="off"
                 readOnly
                 onFocus={(e) => e.target.removeAttribute('readonly')}

@@ -30,10 +30,10 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const login = useCallback(async (userId, password) => {
+  const login = useCallback(async (email, password) => {
     setError(null);
     try {
-      const res = await apiLogin(userId, password);
+      const res = await apiLogin(email, password);
       localStorage.setItem(TOKEN_KEY, res.data.token);
       localStorage.setItem(ADMIN_KEY, JSON.stringify(res.data.admin));
       setAdmin(res.data.admin);
