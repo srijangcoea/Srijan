@@ -44,6 +44,11 @@ export function buildRegistrationSchema(eventConfig, currentTeamSize = 1) {
   let baseSchema = z.object({
     eventId: z.string().min(1, 'Event is required.'),
     eventCode: z.string().min(1, 'Event code is required.'),
+    teamName: z
+      .string()
+      .min(2, { message: 'Team name must be at least 2 characters.' })
+      .max(50, { message: 'Team name cannot exceed 50 characters.' })
+      .trim(),
     teamSize: z
       .number()
       .min(minSlots, `Minimum team size is ${minSlots} participant(s).`)
@@ -54,11 +59,6 @@ export function buildRegistrationSchema(eventConfig, currentTeamSize = 1) {
 
   if (isTeamSubmission) {
     baseSchema = baseSchema.extend({
-      teamName: z
-        .string()
-        .min(2, { message: 'Team name must be at least 2 characters.' })
-        .max(50, { message: 'Team name cannot exceed 50 characters.' })
-        .trim(),
       members: z.array(participantSchema).length(
         Math.max(0, currentTeamSize - 1),
         `Please fill details for all ${currentTeamSize} participants.`
@@ -66,7 +66,6 @@ export function buildRegistrationSchema(eventConfig, currentTeamSize = 1) {
     });
   } else {
     baseSchema = baseSchema.extend({
-      teamName: z.string().optional(),
       members: z.array(z.any()).optional(),
     });
   }

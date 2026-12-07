@@ -264,7 +264,7 @@ export default function RegistrationsPage() {
         cell: ({ row }) => {
           const r = row.original;
           const lead = r.teamLeader || r.participant || r.leader;
-          const isTeam = r.registrationType === 'team' || r.teamName || (r.members && r.members.length > 0);
+          const isTeam = r.registrationType === 'team' || (r.members && r.members.length > 0);
           return (
             <div className="min-w-[160px]">
               <div className="font-semibold text-white text-xs flex items-center gap-1.5 flex-wrap">
@@ -277,7 +277,7 @@ export default function RegistrationsPage() {
                   {isTeam ? `Team (${(r.members?.length || 0) + 1})` : 'Solo'}
                 </span>
               </div>
-              {isTeam && (
+              {(isTeam || r.teamName || r.team_name) && (
                 <div className="text-[11px] text-slate-400 mt-0.5">
                   Lead: <span className="text-slate-300">{lead?.name || r.name || '—'}</span>
                 </div>

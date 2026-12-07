@@ -248,11 +248,14 @@ export const createRegistration = async (req, res, next) => {
       });
     }
 
+    if (!teamName?.trim()) {
+      return res.status(400).json({ success: false, message: 'Team Name is required.' });
+    }
+
     const minSizeAllowed = event.minTeamSize ?? 1;
     const teamMembersList = Array.isArray(members) ? members : [];
     const isSoloRequest =
-      registrationType === 'individual' ||
-      (teamMembersList.length === 0 && !teamName?.trim());
+      registrationType === 'individual' || teamMembersList.length === 0;
     const isTeam =
       isSoloRequest && minSizeAllowed <= 1
         ? false
@@ -402,6 +405,7 @@ export const createRegistration = async (req, res, next) => {
         eventCode,
         eventName: event.name,
         registrationType: 'individual',
+        teamName: teamName.trim(),
         participant: {
           name: personData.name.trim(),
           email,

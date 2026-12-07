@@ -123,7 +123,7 @@ export async function submitRegistration(rawData, eventConfig) {
     eventCode,
     eventName: eventConfig.name,
     registrationType: isTeam ? 'team' : 'individual',
-    teamName: isTeam ? rawData.teamName?.trim() : undefined,
+    teamName: rawData.teamName?.trim() || undefined,
     teamLeader: isTeam
       ? {
           name: rawData.leader.name.trim(),
@@ -197,7 +197,7 @@ export async function submitRegistration(rawData, eventConfig) {
     eventCode: savedData.eventCode || eventCode,
     eventName: savedData.eventName || eventConfig.name,
     registrationType: isTeam ? 'team' : 'individual',
-    teamName: isTeam ? (savedData.teamName || rawData.teamName?.trim()) : undefined,
+    teamName: savedData.teamName || rawData.teamName?.trim() || undefined,
     teamSize: isTeam ? (savedData.members?.length ? savedData.members.length + 1 : rawData.teamSize || 2) : 1,
     leader: {
       name: rawData.leader.name.trim(),
@@ -262,7 +262,7 @@ export async function syncLocalPendingRegistrations() {
       const payload = {
         eventId: reg.eventId,
         registrationType: isTeam ? 'team' : 'individual',
-        teamName: isTeam ? reg.teamName : undefined,
+        teamName: reg.teamName?.trim() || undefined,
         teamLeader: isTeam
           ? {
               name: lead.name,

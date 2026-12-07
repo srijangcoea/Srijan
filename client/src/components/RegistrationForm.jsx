@@ -149,7 +149,11 @@ export default function RegistrationForm({ eventsList = [] }) {
             <div className="p-4 rounded-xl bg-[#071320] border border-white/10 space-y-1">
               <span className="text-[#93a4b8] block">PARTICIPATION</span>
               <span className="text-[#ffb400] font-bold text-sm">
-                {isTeam ? `Team: ${successData.teamName || 'Team'}` : 'Individual'}
+                {successData.teamName
+                  ? `${isTeam ? 'Team' : 'Solo'}: ${successData.teamName}`
+                  : isTeam
+                    ? 'Team'
+                    : 'Individual'}
               </span>
             </div>
           </div>
@@ -388,29 +392,27 @@ export default function RegistrationForm({ eventsList = [] }) {
                       </div>
                     </div>
 
-                    {/* Team Name (only when registering as a team of 2+) */}
-                    {isGroupSubmission && (
-                      <div>
-                        <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
-                          Team Name <span className="text-[#22e5ff]">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Enter your team name"
-                          {...register('teamName')}
-                          className={`w-full px-3.5 py-2.5 rounded-xl bg-[#091522] border text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 transition-all ${
-                            errors.teamName
-                              ? 'border-rose-500/80 focus:ring-rose-500 bg-rose-950/10'
-                              : 'border-[#22e5ff]/25 focus:border-[#22e5ff] focus:ring-[#22e5ff]'
-                          }`}
-                        />
-                        {errors.teamName && (
-                          <p className="mt-1 text-[11px] font-mono text-rose-400">
-                            {errors.teamName.message}
-                          </p>
-                        )}
-                      </div>
-                    )}
+                    {/* Team Name (compulsory for both solo and team participation) */}
+                    <div>
+                      <label className="block text-[11px] font-mono tracking-wider text-[#93a4b8] uppercase mb-1.5">
+                        Team Name <span className="text-[#22e5ff]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter your team name"
+                        {...register('teamName')}
+                        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#091522] border text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 transition-all ${
+                          errors.teamName
+                            ? 'border-rose-500/80 focus:ring-rose-500 bg-rose-950/10'
+                            : 'border-[#22e5ff]/25 focus:border-[#22e5ff] focus:ring-[#22e5ff]'
+                        }`}
+                      />
+                      {errors.teamName && (
+                        <p className="mt-1 text-[11px] font-mono text-rose-400">
+                          {errors.teamName.message}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               )}

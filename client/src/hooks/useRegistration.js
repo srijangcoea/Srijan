@@ -116,8 +116,7 @@ export function useRegistration(eventsList = []) {
         setValue('members', neededMembers);
       } else {
         setValue('members', []);
-        setValue('teamName', '');
-        clearErrors(['teamName', 'members']);
+        clearErrors('members');
       }
 
       // Update URL query param ?event=<CODE>
@@ -149,9 +148,8 @@ export function useRegistration(eventsList = []) {
     setValue('teamSize', newSize, { shouldValidate: true });
 
     if (newSize <= 1) {
-      setValue('teamName', '');
       setValue('members', []);
-      clearErrors(['teamName', 'members']);
+      clearErrors('members');
       return;
     }
 
