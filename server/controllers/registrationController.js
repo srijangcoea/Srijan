@@ -252,14 +252,13 @@ export const createRegistration = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Team Name is required.' });
     }
 
-    const minSizeAllowed = event.minTeamSize ?? 1;
     const teamMembersList = Array.isArray(members) ? members : [];
-    const isSoloRequest =
-      registrationType === 'individual' || teamMembersList.length === 0;
+    const effectiveLeader = teamLeader || participant;
     const isTeam =
-      isSoloRequest && minSizeAllowed <= 1
-        ? false
-        : event.registrationType === 'team' || registrationType === 'team';
+      event.registrationType === 'team' ||
+      registrationType === 'team' ||
+      teamMembersList.length > 0 ||
+      Boolean(teamName?.trim());
     const eventCode = (event.code || getEventCodeFromSlug(event.slug)).toUpperCase();
     const eventMatchQuery = {
       $or: [
@@ -270,17 +269,17 @@ export const createRegistration = async (req, res, next) => {
     };
 
     if (isTeam) {
-      // Validate Team
+      // Validate Team (solo participants on team-capable events default to Team Leader with members = [])
       if (!teamName?.trim()) {
         return res.status(400).json({ success: false, message: 'Team Name is required.' });
       }
 
-      validatePerson(teamLeader, 'Team Leader');
+      validatePerson(effectiveLeader, 'Team Leader');
 
-      const teamMembers = Array.isArray(members) ? members : [];
+      const teamMembers = teamMembersList;
       const totalSize = teamMembers.length + 1;
-      const minSize = event.minTeamSize || 2;
-      const maxSize = event.maxTeamSize || 4;
+      const minSize = event.minTeamSize ?? 1;
+      const maxSize = event.maxTeamSize ?? 4;
 
       if (totalSize < minSize || totalSize > maxSize) {
         return res.status(400).json({
@@ -293,7 +292,7 @@ export const createRegistration = async (req, res, next) => {
 
       // Check unique emails in team
       const allEmails = [
-        teamLeader.email.trim().toLowerCase(),
+        effectiveLeader.email.trim().toLowerCase(),
         ...teamMembers.map((m) => m.email.trim().toLowerCase()),
       ];
       if (new Set(allEmails).size !== allEmails.length) {
@@ -305,7 +304,7 @@ export const createRegistration = async (req, res, next) => {
 
       // Check unique phones in team
       const allPhones = [
-        teamLeader.phone,
+        effectiveLeader.phone,
         ...teamMembers.map((m) => m.phone),
       ];
       if (new Set(allPhones).size !== allPhones.length) {
@@ -346,12 +345,12 @@ export const createRegistration = async (req, res, next) => {
         registrationType: 'team',
         teamName: teamName.trim(),
         teamLeader: {
-          name: teamLeader.name.trim(),
-          email: teamLeader.email.trim().toLowerCase(),
-          phone: teamLeader.phone,
-          college: teamLeader.college.trim(),
-          branch: teamLeader.branch.trim(),
-          year: teamLeader.year.trim(),
+          name: effectiveLeader.name.trim(),
+          email: effectiveLeader.email.trim().toLowerCase(),
+          phone: effectiveLeader.phone,
+          college: effectiveLeader.college.trim(),
+          branch: effectiveLeader.branch.trim(),
+          year: effectiveLeader.year.trim(),
         },
         members: teamMembers.map((m) => ({
           name: m.name.trim(),

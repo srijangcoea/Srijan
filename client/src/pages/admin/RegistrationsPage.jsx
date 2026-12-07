@@ -270,11 +270,11 @@ export default function RegistrationsPage() {
               <div className="font-semibold text-white text-xs flex items-center gap-1.5 flex-wrap">
                 <span>{r.teamName || r.team_name || lead?.name || r.name || 'Participant'}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
-                  isTeam
+                  isTeam && (r.members?.length || 0) > 0
                     ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/20'
                     : 'bg-slate-800 text-slate-400 border border-white/10'
                 }`}>
-                  {isTeam ? `Team (${(r.members?.length || 0) + 1})` : 'Solo'}
+                  {isTeam && (r.members?.length || 0) > 0 ? `Team (${(r.members?.length || 0) + 1})` : 'Solo'}
                 </span>
               </div>
               {(isTeam || r.teamName || r.team_name) && (

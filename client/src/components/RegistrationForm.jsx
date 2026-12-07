@@ -150,7 +150,7 @@ export default function RegistrationForm({ eventsList = [] }) {
               <span className="text-[#93a4b8] block">PARTICIPATION</span>
               <span className="text-[#ffb400] font-bold text-sm">
                 {successData.teamName
-                  ? `${isTeam ? 'Team' : 'Solo'}: ${successData.teamName}`
+                  ? `Team: ${successData.teamName}${totalCount === 1 ? ' (Solo)' : ''}`
                   : isTeam
                     ? 'Team'
                     : 'Individual'}
@@ -166,11 +166,11 @@ export default function RegistrationForm({ eventsList = [] }) {
             </div>
 
             <div className="space-y-2">
-              {/* Participant 1 */}
+              {/* Participant 1 (Team Leader) */}
               <div className="flex items-center justify-between p-3 rounded-lg bg-[#091829] text-xs">
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-[#22e5ff]/15 text-[#22e5ff] font-mono text-[10px] font-bold">
-                    PARTICIPANT 1
+                    {totalCount > 1 ? 'TEAM LEADER' : 'PARTICIPANT 1'}
                   </span>
                   <span className="font-bold text-white">{leader.name || 'Participant 1'}</span>
                 </div>

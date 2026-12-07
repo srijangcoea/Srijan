@@ -105,7 +105,11 @@ export async function checkDuplicateRegistration(eventCode, leaderEmail) {
  */
 export async function submitRegistration(rawData, eventConfig) {
   const eventCode = (eventConfig.code || 'GEN').toUpperCase();
-  const isTeam = (eventConfig.maxTeamSize || 1) > 1 && (rawData.teamSize || 1) > 1;
+  const hasExtraMembers = (eventConfig.maxTeamSize || 1) > 1 && (rawData.teamSize || 1) > 1;
+  const isTeam =
+    (eventConfig.maxTeamSize || 1) > 1 ||
+    eventConfig.registrationType === 'team' ||
+    Boolean(rawData.teamName?.trim());
 
   // 1. Pre-flight duplicate check against remote DB
   const duplicateCheck = await checkDuplicateRegistration(eventCode, rawData.leader.email);
@@ -146,7 +150,7 @@ export async function submitRegistration(rawData, eventConfig) {
           year: rawData.leader.year,
         }
       : undefined,
-    members: isTeam && Array.isArray(rawData.members)
+    members: hasExtraMembers && Array.isArray(rawData.members)
       ? rawData.members.map((m) => {
           const mDept = (m.department || m.branch || leaderDept).trim();
           return {
@@ -198,7 +202,7 @@ export async function submitRegistration(rawData, eventConfig) {
     eventName: savedData.eventName || eventConfig.name,
     registrationType: isTeam ? 'team' : 'individual',
     teamName: savedData.teamName || rawData.teamName?.trim() || undefined,
-    teamSize: isTeam ? (savedData.members?.length ? savedData.members.length + 1 : rawData.teamSize || 2) : 1,
+    teamSize: isTeam ? (savedData.members?.length ? savedData.members.length + 1 : rawData.teamSize || 1) : 1,
     leader: {
       name: rawData.leader.name.trim(),
       email: rawData.leader.email.trim().toLowerCase(),
@@ -208,7 +212,7 @@ export async function submitRegistration(rawData, eventConfig) {
       year: rawData.leader.year,
       college: defaultCollege,
     },
-    members: isTeam && Array.isArray(rawData.members)
+    members: hasExtraMembers && Array.isArray(rawData.members)
       ? rawData.members.map((m) => ({
           name: m.name.trim(),
           email: m.email.trim().toLowerCase(),
@@ -255,7 +259,10 @@ export async function syncLocalPendingRegistrations() {
   let syncedCount = 0;
   for (const reg of unsynced) {
     try {
-      const isTeam = reg.registrationType === 'team' || (reg.members && reg.members.length > 0);
+      const isTeam =
+        reg.registrationType === 'team' ||
+        Boolean(reg.teamName?.trim()) ||
+        (reg.members && reg.members.length > 0);
       const lead = reg.leader || reg.participant || reg.teamLeader;
       if (!lead?.email || !reg.eventId) continue;
 
