@@ -113,9 +113,6 @@ export default function RegistrationControlPage() {
         setUpdatedAt(res.data.updatedAt);
         setUpdatedBy(res.data.updatedBy);
         applyLocalSettingsUpdate(res.data);
-        if (nextOpen) {
-          setClosedEvents([]);
-        }
         notify.success(
           'Closure Message Saved',
           'Updated message will be shown whenever registrations are closed.'
