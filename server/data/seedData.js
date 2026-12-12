@@ -16,7 +16,7 @@ export const initialEvents = [
     brochure: '/brochures/event-1.pdf',
     icon: 'Code2',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21 December 2026',
     venue: 'To be announced',
   },
   {
@@ -36,7 +36,7 @@ export const initialEvents = [
     brochure: '/brochures/event-2.pdf',
     icon: 'Lightbulb',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '22 December 2026',
     venue: 'To be announced',
   },
   {
@@ -56,7 +56,7 @@ export const initialEvents = [
     brochure: '/brochures/event-3.pdf',
     icon: 'Box',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21 December 2026',
     venue: 'To be announced',
   },
   {
@@ -76,7 +76,7 @@ export const initialEvents = [
     brochure: '/brochures/event-4.pdf',
     icon: 'Layers',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21 December 2026',
     venue: 'To be announced',
   },
   {
@@ -96,7 +96,7 @@ export const initialEvents = [
     brochure: '/brochures/event-5.pdf',
     icon: 'Zap',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21–22 December 2026',
     venue: 'To be announced',
   },
   {
@@ -116,7 +116,7 @@ export const initialEvents = [
     brochure: '/brochures/event-6.pdf',
     icon: 'Cpu',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21 December 2026',
     venue: 'To be announced',
   },
   {
@@ -136,7 +136,7 @@ export const initialEvents = [
     brochure: '/brochures/event-7.pdf',
     icon: 'HelpCircle',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '21–22 December 2026',
     venue: 'To be announced',
   },
   {
@@ -156,8 +156,8 @@ export const initialEvents = [
     brochure: '/brochures/event-8.pdf',
     icon: 'Megaphone',
     prizePool: 'Trophy',
-    date: 'To be announced',
-    venue: 'To be announced',
+    date: '16–20 December 2026',
+    venue: 'Online (Instagram: @srijan_gcoea)',
   },
   {
     slug: 'event-9',
@@ -176,7 +176,7 @@ export const initialEvents = [
     brochure: '/brochures/event-9.pdf',
     icon: 'Gauge',
     prizePool: '₹3,000',
-    date: 'To be announced',
+    date: '22 December 2026',
     venue: 'To be announced',
   },
 ];

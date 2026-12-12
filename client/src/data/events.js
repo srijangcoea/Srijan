@@ -113,7 +113,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21 December 2026",
     venue: "To be announced",
     teamSize: "2–4 members",
     prizePool: "₹3,000",
@@ -131,17 +131,15 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Team Verification" },
-      { time: "TBA", activity: "Problem Statement & Guidelines" },
-      { time: "TBA", activity: "Hackathon Begins" },
-      { time: "TBA", activity: "Project Submission" },
-      { time: "TBA", activity: "Project Demonstration & Evaluation" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "12:30 PM – 6:30 PM", activity: "Hackathon" },
+      { time: "6:30 PM – 7:30 PM", activity: "Final Evaluation" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
-      { name: "Samruddhi Vidhale", contact: "Event Coordinator" },
-      { name: "Samruddhi Take", contact: "Event Coordinator" }
+      { name: "Samruddhi Vidhale", contact: "9405037580" },
+      { name: "Tejas Jalit", contact: "87667471502" }
     ]
   },
   {
@@ -169,7 +167,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "22 December 2026",
     venue: "To be announced",
     teamSize: "1–4 members (or Individual)",
     prizePool: "₹3,000",
@@ -186,11 +184,9 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Setup Verification" },
-      { time: "TBA", activity: "Project Stall Allocation & Setup" },
-      { time: "TBA", activity: "Expo Inauguration & Exhibition" },
-      { time: "TBA", activity: "Jury Evaluation & Demonstration" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 2)" },
+      { time: "9:30 AM – 12:30 PM", activity: "Project Exhibition (Final Evaluation: Simultaneously)" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -222,7 +218,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21 December 2026",
     venue: "To be announced",
     teamSize: "1–2 members (or Individual)",
     prizePool: "₹3,000",
@@ -241,12 +237,10 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Verification" },
-      { time: "TBA", activity: "Event Briefing & Instructions" },
-      { time: "TBA", activity: "Design Challenge Announcement" },
-      { time: "TBA", activity: "CAD Modeling Round" },
-      { time: "TBA", activity: "Model Submission & Evaluation" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "12:30 PM – 2:30 PM", activity: "CAD Modelling" },
+      { time: "2:30 PM – 3:30 PM", activity: "Final Evaluation" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -278,7 +272,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21 December 2026",
     venue: "To be announced",
     teamSize: "2–4 members",
     prizePool: "₹3,000",
@@ -298,13 +292,10 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Team Verification" },
-      { time: "TBA", activity: "Event Briefing & Rules" },
-      { time: "TBA", activity: "Design & Planning" },
-      { time: "TBA", activity: "Bridge Construction" },
-      { time: "TBA", activity: "Structural Testing" },
-      { time: "TBA", activity: "Evaluation & Results" },
-      { time: "TBA", activity: "Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "12:30 PM – 3:30 PM", activity: "Bridge Making" },
+      { time: "4:30 PM – 5:30 PM", activity: "Final Evaluation" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -337,7 +328,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21–22 December 2026",
     venue: "To be announced",
     teamSize: "1–2 members",
     prizePool: "₹3,000",
@@ -357,13 +348,12 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Verification" },
-      { time: "TBA", activity: "Event Briefing & Safety Instructions" },
-      { time: "TBA", activity: "Circuit Challenge Announcement" },
-      { time: "TBA", activity: "Circuit Designing & Assembly" },
-      { time: "TBA", activity: "Testing & Troubleshooting" },
-      { time: "TBA", activity: "Evaluation & Results" },
-      { time: "TBA", activity: "Prize Distribution" }
+      { time: "Day 1 · 9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "Day 1 · 4:30 PM – 5:00 PM", activity: "Circuit making (1st Round)" },
+      { time: "Day 1 · 5:00 PM – 5:30 PM", activity: "1st Round Final Evaluation" },
+      { time: "Day 2 · 9:00 AM – 10:00 AM", activity: "Registration of Events (Day 2)" },
+      { time: "Day 2 · 12:30 PM – 1:30 PM", activity: "Circuit making (2nd & Final Round · Evaluation Simultaneously)" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -396,7 +386,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21 December 2026",
     venue: "To be announced",
     teamSize: "1–2 members",
     prizePool: "₹3,000",
@@ -416,12 +406,10 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Verification" },
-      { time: "TBA", activity: "Event Briefing & Instructions" },
-      { time: "TBA", activity: "Circuit / Design Challenge Announcement" },
-      { time: "TBA", activity: "PCB Designing Round" },
-      { time: "TBA", activity: "Design Submission & Evaluation" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "12:30 PM – 2:30 PM", activity: "PCB Designing" },
+      { time: "2:30 PM – 3:30 PM", activity: "Final Evaluation" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -454,7 +442,7 @@ export const events = [
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "21–22 December 2026",
     venue: "To be announced",
     teamSize: "1–2 members",
     prizePool: "₹3,000",
@@ -472,12 +460,12 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Verification" },
-      { time: "TBA", activity: "Quiz Introduction & Instructions" },
-      { time: "TBA", activity: "Preliminary Round" },
-      { time: "TBA", activity: "Main / Buzzer Round" },
-      { time: "TBA", activity: "Final Round" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "Day 1 · 9:00 AM – 10:00 AM", activity: "Registration of Events (Day 1)" },
+      { time: "Day 1 · 5:30 PM – 6:30 PM", activity: "KBC (1st Round)" },
+      { time: "Day 1 · 6:30 PM – 7:00 PM", activity: "1st Round Final Evaluation" },
+      { time: "Day 2 · 9:00 AM – 10:00 AM", activity: "Registration of Events (Day 2)" },
+      { time: "Day 2 · 2:30 PM – 4:30 PM", activity: "KBC (2nd & Final Round · Evaluation Simultaneously)" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
@@ -491,7 +479,7 @@ export const events = [
     name: "AD-Mad",
     subtitle: "Reel Making & Advertisement",
     category: "Non-Technical",
-    tagline: "Shoot. Edit. Advertise.",
+    tagline: "Think Crazy. Advertise Hilariously!",
     registrationType: "team",
     code: "ADMAD",
     minTeamSize: 2,
@@ -501,40 +489,42 @@ export const events = [
       "A creative reel-making and advertisement competition where teams conceptualize, shoot, and present an engaging ad reel for a given product or theme.",
 
     fullDescription:
-      "AD-Mad is a non-technical reel-making and advertisement competition that brings out creativity, storytelling, video editing, and marketing skills. Teams of 1 to 4 members create an original short advertisement reel based on a given product, brand, or theme and present it to the audience and judges.",
+      "AD-Mad (The Advertise Making) is a non-technical reel-making and advertisement competition by the Department of Electronics and Telecommunication, GCOEA. Think crazy, advertise hilariously! Teams create a funny, creative, and original 30–90 second vertical (9:16) advertisement reel based on any ONE of the official topics:\n\n• Hostel Student Survival Kit\n• A Pen That Writes Your Thoughts into Answers\n• CGPA Booster Spray / Oil\n• Backlog Insurance\n• Backlog Removal Shampoo\n• Placement Guarantee Spray\n• Reel Addiction Relief Centre\n• Viva Escape Button",
 
     icon: "Megaphone",
 
     brochure: "/brochures/event-8.pdf",
-    brochureAvailable: false,
+    brochureAvailable: true,
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
-    venue: "To be announced",
+    date: "16–20 December 2026",
+    venue: "Online (Instagram: @srijan_gcoea)",
     teamSize: "2–4 members",
     prizePool: "Trophy",
 
     rules: [
-      "Participants must complete registration within the specified registration period.",
-      "Each team can consist of 1 to 4 members.",
-      "Topics, products, or themes will be assigned or announced by the organizers.",
-      "Teams must shoot and edit a short advertisement reel within the specified duration and guidelines.",
-      "All video clips, visuals, and concepts must be original and appropriate for a college audience.",
-      "Submitted reels must follow the required format, time limit, and submission deadline.",
-      "Evaluation will consider creativity, concept clarity, video editing, marketing appeal, and overall impact.",
-      "The decision of the judging panel will be final."
+      "Team size: 2 to 4 members (participants from all branches are eligible).",
+      "Create a funny, creative and original advertisement based on any ONE official topic.",
+      "Topics: Hostel Student Survival Kit, A Pen That Writes Your Thoughts into Answers, CGPA Booster Spray / Oil, Backlog Insurance, Backlog Removal Shampoo, Placement Guarantee Spray, Reel Addiction Relief Centre, or Viva Escape Button.",
+      "At least one team member must be featured in the reel.",
+      "Reel duration: 30–90 seconds in Vertical (9:16) video format.",
+      "One reel submission per team.",
+      "Register through the official Srijan website and submit your reel through the official Google Form.",
+      "Inappropriate content, copied reels and fake engagement are strictly prohibited.",
+      "Evaluation Criteria: The reel with the most views and likes on the srijan_gcoea Instagram page will be the winner. Engagement will be counted until the official closing time on 20 December 2026."
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Team Check-in" },
-      { time: "TBA", activity: "Theme / Product Announcement" },
-      { time: "TBA", activity: "Reel Shooting & Editing" },
-      { time: "TBA", activity: "Reel Screening & Evaluation" },
-      { time: "TBA", activity: "Results & Prize Distribution" }
+      { time: "Online", activity: "Online Registration through Official Srijan Website" },
+      { time: "Google Form", activity: "Reel Submission through Official Google Form" },
+      { time: "16 December 2026", activity: "Official Reel Upload on srijan_gcoea Instagram Account" },
+      { time: "20 December 2026", activity: "Engagement Period Ends (Final Likes & Views Cutoff)" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
+      { name: "Tanvi Ghongade", contact: "+91 96998 60968" },
       { name: "Aradhya Bind", contact: "Event Coordinator" },
       { name: "Bhawesh Kale", contact: "Event Coordinator" }
     ]
@@ -566,7 +556,7 @@ export const events = [
     /* GOOGLE FORM: Replace with your actual Google Form link */
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
-    date: "To be announced",
+    date: "22 December 2026",
     venue: "To be announced",
     teamSize: "2–3 members",
     prizePool: "₹3,000",
@@ -587,16 +577,13 @@ export const events = [
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration, Verification & Briefing" },
-      { time: "TBA", activity: "Round 1 – ELECTRO-QUIZ" },
-      { time: "TBA", activity: "Round 2 – SENSOR SPOTTER" },
-      { time: "TBA", activity: "Round 3 – INNOVATION ARENA" },
-      { time: "TBA", activity: "Evaluation & Results" },
-      { time: "TBA", activity: "Prize Distribution" }
+      { time: "9:00 AM – 10:00 AM", activity: "Registration of Events (Day 2)" },
+      { time: "12:30 PM – 2:30 PM", activity: "Instronix (Round 1 – ELECTRO-QUIZ, Round 2 – SENSOR SPOTTER, Round 3 – INNOVATION ARENA · Evaluation Simultaneously)" },
+      { time: "24 December 2026", activity: "Srijan Prize Distribution (with Zenith Prize Distribution)" }
     ],
 
     coordinators: [
-      { name: "Samruddhi Vidhale", contact: "Event Coordinator" }
+      { name: "Samruddhi Vidhale", contact: "9405037580" }
     ]
   }
 ];
@@ -646,6 +633,10 @@ export const siteConfig = {
   aboutText: "Srijan is a technical event that brings together students, ideas, innovation and competition on a common platform.",
   collegeName: "College Technical Festival",
   contactEmail: "srijan.gcoea@gmail.com",
+  queryContact: {
+    name: "Tanvi Ghongade",
+    phone: "+91 96998 60968",
+  },
   socials: {
     instagram: "https://www.instagram.com/srijan_gcoea?stkn=OTg3M2RkYXZxOHUx",
     email: "mailto:srijan.gcoea@gmail.com"
