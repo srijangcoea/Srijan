@@ -22,7 +22,7 @@ const EVENT_CONFIGS = {
     number: '01',
     icon: Terminal,
     iconColor: '#22e5ff',
-    prize: '₹5,000',
+    prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: '2–4 Members',
     chips: ['Hackathon', 'Team 2–4', 'Prototype']
@@ -32,7 +32,7 @@ const EVENT_CONFIGS = {
     number: '02',
     icon: Lightbulb,
     iconColor: '#38bdf8',
-    prize: '₹4,000',
+    prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: '2–4 Members',
     chips: ['Project Expo', 'Live Demo', 'Team 2–4']
@@ -92,8 +92,8 @@ const EVENT_CONFIGS = {
     number: '08',
     icon: Megaphone,
     iconColor: '#f59e0b',
-    prize: '₹3,000',
-    prizeSubtitle: 'PRIZE POOL',
+    prize: 'Trophy',
+    prizeSubtitle: 'AWARD',
     team: '2–4 Members',
     chips: ['Reel Making', 'Ad Creation', 'Team 2–4']
   },
@@ -102,7 +102,7 @@ const EVENT_CONFIGS = {
     number: '09',
     icon: Gauge,
     iconColor: '#ffd799',
-    prize: 'TBA',
+    prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: 'Individual',
     chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']

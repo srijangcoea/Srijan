@@ -21,15 +21,15 @@ import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import toast from 'react-hot-toast';
 
 const PRIZE_MAP = {
-  'event-1': '₹5,000',
-  'event-2': '₹4,000',
+  'event-1': '₹3,000',
+  'event-2': '₹3,000',
   'event-3': '₹3,000',
   'event-4': '₹3,000',
   'event-5': '₹3,000',
   'event-6': '₹3,000',
   'event-7': '₹3,000',
-  'event-8': '₹3,000',
-  'event-9': 'To be announced',
+  'event-8': 'Trophy',
+  'event-9': '₹3,000',
 };
 
 const TAG_MAP = {

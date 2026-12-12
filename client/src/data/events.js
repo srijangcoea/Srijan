@@ -31,7 +31,7 @@ export const events = [
     date: "To be announced",
     venue: "To be announced",
     teamSize: "2–4 members",
-    prizePool: "₹5,000",
+    prizePool: "₹3,000",
 
     rules: [
       "Participants must register within the specified registration period.",
@@ -55,7 +55,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Samruddhi Vidhale", contact: "Event Coordinator" },
+      { name: "Samruddhi Take", contact: "Event Coordinator" }
     ]
   },
   {
@@ -86,7 +87,7 @@ export const events = [
     date: "To be announced",
     venue: "To be announced",
     teamSize: "1–4 members (or Individual)",
-    prizePool: "₹4,000",
+    prizePool: "₹3,000",
 
     rules: [
       "Participants must complete registration within the specified registration period.",
@@ -108,7 +109,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Magan Susurkar", contact: "Event Coordinator" }
     ]
   },
   {
@@ -164,7 +165,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Sanika More", contact: "Event Coordinator" }
     ]
   },
   {
@@ -222,7 +223,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Shruti Tiwari", contact: "Event Coordinator" },
+      { name: "Ishwari Bkhade", contact: "Event Coordinator" }
     ]
   },
   {
@@ -280,7 +282,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Omkar Tikekar", contact: "Event Coordinator" },
+      { name: "Shravani Dudhe", contact: "Event Coordinator" }
     ]
   },
   {
@@ -337,7 +340,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Omkar Tikekar", contact: "Event Coordinator" },
+      { name: "Shravani Dudhe", contact: "Event Coordinator" }
     ]
   },
   {
@@ -392,7 +396,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Ashwajeet Dahiwade", contact: "Event Coordinator" },
+      { name: "Jividha Mundhada", contact: "Event Coordinator" }
     ]
   },
   {
@@ -423,7 +428,7 @@ export const events = [
     date: "To be announced",
     venue: "To be announced",
     teamSize: "2–4 members",
-    prizePool: "₹3,000",
+    prizePool: "Trophy",
 
     rules: [
       "Participants must complete registration within the specified registration period.",
@@ -445,7 +450,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Aradhya Bind", contact: "Event Coordinator" },
+      { name: "Bhawesh Kale", contact: "Event Coordinator" }
     ]
   },
   {
@@ -478,7 +484,7 @@ export const events = [
     date: "To be announced",
     venue: "To be announced",
     teamSize: "Individual",
-    prizePool: "To be announced",
+    prizePool: "₹3,000",
 
     rules: [
       "This event is designed exclusively for Instrumentation Engineering students.",
@@ -501,7 +507,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Student Coordinator", contact: "To be announced" }
+      { name: "Samruddhi Vidhale", contact: "Event Coordinator" }
     ]
   }
 ];
