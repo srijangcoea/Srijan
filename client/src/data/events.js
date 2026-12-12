@@ -151,7 +151,7 @@ export const events = [
     tagline: "The Project Expo — Showcase. Inspire. Impact.",
     registrationType: "team",
     code: "EXPO",
-    minTeamSize: 2,
+    minTeamSize: 1,
     maxTeamSize: 4,
 
     description:
@@ -190,7 +190,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Magan Susurkar", contact: "Event Coordinator" }
+      { name: "Magan Susurkar", contact: "+91 91123 19461" }
     ]
   },
   {
@@ -357,7 +357,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Omkar Tikekar", contact: "Event Coordinator" },
+      { name: "Omkar Tikekar", contact: "+91 87672 49865" },
       { name: "Shravani Dudhe", contact: "Event Coordinator" }
     ]
   },
@@ -413,7 +413,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Omkar Tikekar", contact: "Event Coordinator" },
+      { name: "Omkar Tikekar", contact: "+91 87672 49865" },
       { name: "Shravani Dudhe", contact: "Event Coordinator" }
     ]
   },
@@ -469,8 +469,8 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Ashwajeet Dahiwade", contact: "Event Coordinator" },
-      { name: "Jividha Mundhada", contact: "Event Coordinator" }
+      { name: "Ashwajeet Dahiwade", contact: "+91 95290 02787" },
+      { name: "Jividha Mundhada", contact: "+91 98906 27520" }
     ]
   },
   {
@@ -501,7 +501,7 @@ export const events = [
     date: "16–20 December 2026",
     venue: "Online (Instagram: @srijan_gcoea)",
     teamSize: "2–4 members",
-    prizePool: "Trophy",
+    prizePool: "Exciting Prizes",
 
     rules: [
       "Team size: 2 to 4 members (participants from all branches are eligible).",

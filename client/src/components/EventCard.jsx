@@ -34,8 +34,8 @@ const EVENT_CONFIGS = {
     iconColor: '#38bdf8',
     prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: '2–4 Members',
-    chips: ['Project Expo', 'Live Demo', 'Team 2–4']
+    team: '1–4 Members',
+    chips: ['Project Expo', 'Live Demo', 'Team 1–4']
   },
   'event-3': {
     tag: 'CAD MODELING',
@@ -92,7 +92,7 @@ const EVENT_CONFIGS = {
     number: '08',
     icon: Megaphone,
     iconColor: '#f59e0b',
-    prize: 'Trophy',
+    prize: 'Exciting Prizes',
     prizeSubtitle: 'AWARD',
     team: '2–4 Members',
     chips: ['Reel Making', 'Ad Creation', 'Team 2–4']

@@ -30,7 +30,7 @@ export const initialEvents = [
     fullDescription:
       'TechVista is Srijan\'s Project Expo providing students with a stage to demonstrate their working prototypes, research models, and innovative engineering projects.',
     registrationType: 'team',
-    minTeamSize: 2,
+    minTeamSize: 1,
     maxTeamSize: 4,
     registrationOpen: true,
     brochure: '/brochures/event-2.pdf',
@@ -155,7 +155,7 @@ export const initialEvents = [
     registrationOpen: true,
     brochure: '/brochures/event-8.pdf',
     icon: 'Megaphone',
-    prizePool: 'Trophy',
+    prizePool: 'Exciting Prizes',
     date: '16–20 December 2026',
     venue: 'Online (Instagram: @srijan_gcoea)',
   },

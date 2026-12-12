@@ -28,7 +28,7 @@ const PRIZE_MAP = {
   'event-5': '₹3,000',
   'event-6': '₹3,000',
   'event-7': '₹3,000',
-  'event-8': 'Trophy',
+  'event-8': 'Exciting Prizes',
   'event-9': '₹3,000',
 };
 
