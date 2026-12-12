@@ -104,8 +104,8 @@ const EVENT_CONFIGS = {
     iconColor: '#ffd799',
     prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
-    team: 'Individual',
-    chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']
+    team: '2–3 Members',
+    chips: ['Electro-Quiz', 'Sensor Spotter', 'Innovation Arena']
   }
 };
 

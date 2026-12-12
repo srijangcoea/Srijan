@@ -83,7 +83,7 @@ export default function Footer() {
     <footer
       role="contentinfo"
       aria-label="Footer"
-      className="relative bg-[#030a14] text-slate-300 font-sans border-t border-[#22e5ff]/15 overflow-hidden content-auto"
+      className="hidden md:block relative bg-[#030a14] text-slate-300 font-sans border-t border-[#22e5ff]/15 overflow-hidden content-auto"
     >
       {/* Background Radial Glow Effects */}
       <div

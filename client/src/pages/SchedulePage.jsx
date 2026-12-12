@@ -211,7 +211,7 @@
 //                 <span>SYS_CORE // SRIJAN_2026 // FINAL_SCHEDULE</span>
 //               </div>
 //               <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#dce3f0] tracking-tight">
-//                 Symposium Schedule
+//                 Competition Schedule
 //               </h1>
 //               <p className="font-sans text-sm sm:text-lg text-[#bac9cc] max-w-2xl leading-relaxed mt-1">
 //                 All 8 competitions arranged across two action-packed days — keeping core events within daily timings while HACKFORGE runs continuously in parallel.

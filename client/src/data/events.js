@@ -26,6 +26,91 @@ export const events = [
     brochure: "/brochures/event-1.pdf",
     brochureAvailable: false,
 
+    problemStatements: [
+      {
+        id: "PS01",
+        domain: "Agriculture Technology (AgriTech)",
+        title: "Intelligent Crop Risk & Advisory System",
+        problem:
+          "Farmers often face crop losses because of changing weather conditions, irregular irrigation and delayed identification of crop-related problems.",
+        challenge:
+          "Develop a software platform that analyses crop information and environmental data to identify potential agricultural risks and provide timely recommendations.",
+        expectedFeatures: [
+          "Allow users to enter crop type, location and sowing details.",
+          "Analyse weather conditions using an API or sample dataset.",
+          "Identify potential risks such as excessive rainfall, high temperatures or insufficient soil moisture.",
+          "Generate crop-care recommendations and alerts.",
+          "Display information through an easy-to-understand dashboard."
+        ]
+      },
+      {
+        id: "PS02",
+        domain: "Cybersecurity",
+        title: "Phishing Detection & Digital Threat Awareness Platform",
+        problem:
+          "Phishing messages, suspicious links and fraudulent websites are increasingly used to steal personal and financial information. Many users cannot distinguish legitimate communication from potential threats.",
+        challenge:
+          "Develop a software application that analyses suspicious URLs, messages or emails and identifies potential phishing indicators.",
+        expectedFeatures: [
+          "Accept URLs, email text or suspicious messages.",
+          "Identify suspicious patterns and warning signs.",
+          "Classify submissions based on potential risk.",
+          "Highlight the reasons behind the risk classification.",
+          "Provide safety recommendations to users."
+        ]
+      },
+      {
+        id: "PS03",
+        domain: "Healthcare Technology (HealthTech)",
+        title: "Smart Patient Prioritization & Queue Management System",
+        problem:
+          "Small clinics and healthcare centres often struggle to manage patient queues efficiently, resulting in long waiting times and delays in attending to urgent cases.",
+        challenge:
+          "Develop a digital patient management platform that organizes appointments and helps healthcare staff prioritize patients based on predefined urgency criteria.",
+        expectedFeatures: [
+          "Patient registration and digital token generation.",
+          "Basic symptom and appointment information collection.",
+          "Rule-based urgency categorization for staff review.",
+          "Live queue and waiting-time dashboard.",
+          "Patient status tracking."
+        ],
+        note:
+          "This should support administrative prioritization, not independently diagnose patients or replace medical professionals."
+      },
+      {
+        id: "PS04",
+        domain: "Smart Cities & Public Infrastructure",
+        title: "Smart Civic Issue Detection & Resolution Platform",
+        problem:
+          "Problems such as potholes, garbage accumulation, broken streetlights and water leakage often go unreported or remain unresolved because of inefficient complaint management.",
+        challenge:
+          "Develop a centralized platform that allows citizens to report infrastructure issues and helps authorities track and prioritize their resolution.",
+        expectedFeatures: [
+          "Upload photographs and descriptions of civic issues.",
+          "Location-based issue reporting.",
+          "Automatic or manual issue categorization.",
+          "Priority assignment based on severity.",
+          "Complaint tracking and status dashboard."
+        ]
+      },
+      {
+        id: "PS05",
+        domain: "Industrial Technology & Automation (Industry 4.0)",
+        title: "Intelligent Industrial Fault Analysis System",
+        problem:
+          "Manufacturing industries often experience unexpected equipment failures because abnormal machine conditions are not identified early enough.",
+        challenge:
+          "Develop a software-based platform that analyses machine operating data and identifies abnormal behaviour to support predictive maintenance.",
+        expectedFeatures: [
+          "Upload machine sensor datasets.",
+          "Analyse temperature, vibration and operating parameters.",
+          "Identify abnormal machine behaviour.",
+          "Generate machine health reports.",
+          "Display alerts and maintenance recommendations."
+        ]
+      }
+    ],
+
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
     date: "To be announced",
@@ -460,17 +545,17 @@ export const events = [
     name: "INSTRONIX",
     subtitle: "Instrumentation & Automation",
     category: "Technical",
-    tagline: "Think. Detect. Control. Conquer!",
-    registrationType: "individual",
+    tagline: "Explore. Experiment. Engineer.",
+    registrationType: "team",
     code: "INSTRONIX",
-    minTeamSize: 1,
-    maxTeamSize: 1,
+    minTeamSize: 2,
+    maxTeamSize: 3,
 
     description:
-      "An exciting, multi-round technical event designed exclusively for Instrumentation Engineering students—testing technical IQ, sensor detection, fault finding, and automation design.",
+      "A three-round technical competition designed to test participants' basic electronics knowledge, sensor identification skills, and problem-solving abilities.",
 
     fullDescription:
-      "INSTRONIX is an exciting, multi-round technical event designed exclusively for Instrumentation Engineering students. Participants will step into the role of young instrumentation engineers and take on a series of fun yet challenging tasks that test their technical knowledge, observation skills, logical thinking, and problem-solving abilities. Featuring Round 1 – Instrumentation and Electronics IQ, Round 2 – Sensor Detective, and Round 3 – Fault Finder & real-world automation design challenge, this is your chance to explore the exciting world of instrumentation and experience engineering beyond textbooks. Think. Detect. Control. Conquer!",
+      "INSTRONIX is a three-round technical competition designed to test participants' basic electronics knowledge, sensor identification skills, and problem-solving abilities.\n\nRound 1 – ELECTRO-QUIZ: A quiz based on basic electronics concepts, including Ohm's Law, electrical quantities, electronic components, circuits, and digital electronics.\n\nRound 2 – SENSOR SPOTTER: Participants will be required to identify different sensors and instrumentation components, understand their working principles, and identify their practical applications.\n\nRound 3 – INNOVATION ARENA: Teams will be required to solve a problem statement provided by the organizers or identify a real-world problem and propose their own innovative engineering solution. Participants should explain their approach, component selection, and working principle.\n\nGeneral Instructions:\n• Participants should carry their valid college ID cards.\n• Basic knowledge of electronics and instrumentation is recommended.\n• No advanced programming or prior hardware experience is required.\n• Materials required for the challenges will be provided by the organizers wherever applicable.\n\nThink Fast. Identify Right. Innovate Smart. Get ready to take on the INSTRONIX challenge!",
 
     icon: "Gauge",
 
@@ -483,25 +568,29 @@ export const events = [
 
     date: "To be announced",
     venue: "To be announced",
-    teamSize: "Individual",
+    teamSize: "2–3 members",
     prizePool: "₹3,000",
 
     rules: [
-      "This event is designed exclusively for Instrumentation Engineering students.",
-      "Participants must complete registration within the specified registration period.",
-      "Round 1 – Instrumentation and Electronics IQ: An individual quiz testing fundamental instrumentation and electronics concepts.",
-      "Round 2 – Sensor Detective: Participants must accurately identify sensors, instruments, and electronic components within the allotted time.",
-      "Round 3 – Fault Finder: Participants will solve practical troubleshooting challenges, identify system faults, and design a solution for a real-world automation challenge.",
-      "Only the instruments, datasheets, or tools permitted by the organizers may be used during the rounds.",
-      "Participants must follow all laboratory and equipment safety instructions.",
-      "The decision of the judging panel will be considered final."
+      "Each team must consist of 2–3 participants.",
+      "All participants must complete the registration process and report to the venue before the event begins.",
+      "All three rounds must be completed in the specified sequence; teams can proceed to the next round only after successfully completing the current round.",
+      "Round 1 – ELECTRO-QUIZ: Quiz based on basic electronics concepts including Ohm's Law, electrical quantities, electronic components, circuits, and digital electronics.",
+      "Round 2 – SENSOR SPOTTER: Identify different sensors and instrumentation components, understand their working principles, and identify their practical applications.",
+      "Round 3 – INNOVATION ARENA: Solve a provided problem statement or identify a real-world problem and propose an innovative engineering solution, explaining approach, component selection, and working principle.",
+      "Participants must complete their tasks within the allotted time.",
+      "Mobile phones, external assistance, and unauthorized resources are not permitted during the competition unless allowed by the organizers.",
+      "Participants must carry their valid college ID cards and follow all instructions and safety guidelines provided by the coordinators.",
+      "Any form of malpractice or misconduct may lead to disqualification.",
+      "Winning Criteria: Winners are determined through a combined evaluation of time taken to complete all three rounds and the number of correct answers / successful task completions (average performance score of speed and accuracy).",
+      "In case of a tie, and on all matters of evaluation, the decision of the judges and event coordinators will be final and binding."
     ],
 
     schedule: [
-      { time: "TBA", activity: "Registration & Verification" },
-      { time: "TBA", activity: "Round 1 – Instrumentation & Electronics IQ" },
-      { time: "TBA", activity: "Round 2 – Sensor Detective" },
-      { time: "TBA", activity: "Round 3 – Fault Finder & Automation Challenge" },
+      { time: "TBA", activity: "Registration, Verification & Briefing" },
+      { time: "TBA", activity: "Round 1 – ELECTRO-QUIZ" },
+      { time: "TBA", activity: "Round 2 – SENSOR SPOTTER" },
+      { time: "TBA", activity: "Round 3 – INNOVATION ARENA" },
       { time: "TBA", activity: "Evaluation & Results" },
       { time: "TBA", activity: "Prize Distribution" }
     ],

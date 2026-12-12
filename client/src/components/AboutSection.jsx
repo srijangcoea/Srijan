@@ -285,7 +285,7 @@ export default function AboutSection() {
         {/* 4. BOTTOM ACTION STRIP */}
         <motion.div variants={itemVariants} className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#22e5ff]/15">
           <div className="text-xs font-mono text-[#93a4b8]">
-            Srijan 2026 Symposium Framework · ETAS GCOEA
+            Srijan 2026 Competition Framework · ETAS GCOEA
           </div>
           <div className="flex items-center gap-3">
             <Link

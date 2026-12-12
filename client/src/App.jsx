@@ -19,6 +19,7 @@ const Registration = lazy(() => import('./pages/Registration'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const Ourteam = lazy(() => import('./pages/Ourteam'));
 const SchedulePage = lazy(() => import('./pages/SchedulePage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 
 // Lazy loaded Admin imports
 import { AuthProvider } from './contexts/AuthContext';
@@ -86,6 +87,7 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/ourteam" element={<Ourteam />} />
+              <Route path="/contact" element={<ContactPage />} />
 
 
               {/* Admin Authentication */}

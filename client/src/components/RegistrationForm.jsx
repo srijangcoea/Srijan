@@ -290,8 +290,8 @@ export default function RegistrationForm({ eventsList = [] }) {
                 </div>
               </div>
 
-              {/* 8 Event Selection Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+              {/* Event Selection Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
                 {eventsList.map((evt, idx) => {
                   const isSelected = selectedEvent?.id === evt.id;
                   const maxTeam = evt.maxTeamSize || 1;
@@ -302,18 +302,18 @@ export default function RegistrationForm({ eventsList = [] }) {
                       key={evt.id}
                       type="button"
                       onClick={() => handleSelectEvent(evt)}
-                      className={`p-3.5 rounded-xl border text-left transition-all relative overflow-hidden group ${
+                      className={`p-2.5 sm:p-3.5 rounded-xl border text-left transition-all relative overflow-hidden group ${
                         isSelected
                           ? 'bg-[#0d2538] border-[#22e5ff] shadow-[0_0_15px_rgba(34,229,255,0.25)]'
                           : 'bg-[#091522] border-white/10 hover:border-[#22e5ff]/40 hover:bg-[#0c1c2b]'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-2 font-mono text-[10px]">
-                        <span className={isSelected ? 'text-[#ffb400] font-bold' : 'text-[#93a4b8]'}>
+                      <div className="flex items-center justify-between gap-1 mb-1.5 sm:mb-2 font-mono text-[9px] sm:text-[10px]">
+                        <span className={`shrink-0 ${isSelected ? 'text-[#ffb400] font-bold' : 'text-[#93a4b8]'}`}>
                           EVENT 0{idx + 1}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                          className={`px-1 sm:px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-bold truncate ${
                             evt.category === 'Non-Technical'
                               ? 'bg-[#ffb400]/15 text-[#ffb400] border border-[#ffb400]/30'
                               : 'bg-[#22e5ff]/15 text-[#22e5ff] border border-[#22e5ff]/30'
@@ -327,7 +327,7 @@ export default function RegistrationForm({ eventsList = [] }) {
                         {evt.name}
                       </div>
                       <div className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
-                        {evt.subtitle || evt.category} · {evt.prizePool}
+                        {evt.subtitle || evt.category}
                       </div>
                     </button>
                   );

@@ -26,7 +26,7 @@ export default function Home() {
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex flex-col gap-2 max-w-2xl">
               <span className="font-mono text-xs sm:text-sm text-[#00daf3] uppercase tracking-widest font-semibold">
-                // ETAS SYMPOSIUM OVERVIEW
+                // ETAS COMPETITION OVERVIEW
               </span>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#dce3f0] font-bold tracking-tight">
                 Engineering Excellence in Action

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, CalendarDays, Info, Users, Zap, CalendarCheck } from 'lucide-react';
+import { Home, CalendarDays, Info, Users, CalendarCheck, MoreHorizontal, Mail } from 'lucide-react';
 
 const NAV_ITEMS = [
   {
@@ -29,21 +29,55 @@ const NAV_ITEMS = [
     icon: Info,
     exact: false,
   },
+];
+
+const MORE_ITEMS = [
   {
     name: 'Our Team',
     path: '/ourteam',
     icon: Users,
-    exact: false,
+  },
+  {
+    name: 'Contact Us',
+    path: '/contact',
+    icon: Mail,
   },
 ];
 
 export default function MobileBottomNav() {
   const location = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef(null);
 
   const isActive = (item) => {
     if (item.exact) return location.pathname === item.path;
     return location.pathname.startsWith(item.path);
   };
+
+  const isMoreActive = MORE_ITEMS.some((item) => location.pathname.startsWith(item.path));
+
+  // Automatically close dropdown whenever the route changes
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [location.pathname]);
+
+  // Close dropdown when clicking anywhere outside it
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    const handleOutsideClick = (e) => {
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [moreOpen]);
 
   return (
     /* Only visible on mobile (md and below) */
@@ -181,6 +215,103 @@ export default function MobileBottomNav() {
               </Link>
             );
           })}
+
+          {/* ── More button with dropdown above ── */}
+          <div ref={moreRef} className="relative flex items-center">
+            {moreOpen && (
+              <div
+                role="menu"
+                aria-label="More navigation options"
+                className="absolute bottom-full right-0 mb-3 w-44 max-w-[calc(100vw-2rem)] rounded-2xl p-1.5 z-50"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(8,21,34,0.98) 0%, rgba(13,20,29,0.99) 100%)',
+                  border: '1px solid rgba(34,229,255,0.22)',
+                  boxShadow: '0 -8px 28px rgba(0,0,0,0.65), 0 0 0 1px rgba(34,229,255,0.06)',
+                  backdropFilter: 'blur(20px)',
+                }}
+              >
+                {MORE_ITEMS.map((subItem) => {
+                  const subActive = location.pathname.startsWith(subItem.path);
+                  const SubIcon = subItem.icon;
+                  return (
+                    <Link
+                      key={subItem.path}
+                      to={subItem.path}
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
+                      style={{
+                        color: subActive ? '#22e5ff' : 'rgba(220,227,240,0.85)',
+                        background: subActive ? 'rgba(34,229,255,0.1)' : 'transparent',
+                      }}
+                    >
+                      <SubIcon
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: subActive ? '#22e5ff' : 'rgba(148,180,195,0.75)' }}
+                      />
+                      <span>{subItem.name}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              aria-label="More"
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              className="relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl group transition-all duration-200 active:scale-95"
+            >
+              {(isMoreActive || moreOpen) && (
+                <div
+                  className="absolute inset-0 rounded-xl"
+                  style={{
+                    background: 'rgba(34,229,255,0.07)',
+                    border: '1px solid rgba(34,229,255,0.18)',
+                  }}
+                />
+              )}
+
+              <div
+                className="relative flex items-center justify-center w-7 h-7 transition-all duration-200"
+                style={{
+                  filter: isMoreActive || moreOpen ? 'drop-shadow(0 0 6px rgba(34,229,255,0.7))' : 'none',
+                }}
+              >
+                {(isMoreActive || moreOpen) && (
+                  <div
+                    className="absolute inset-0 rounded-lg opacity-25"
+                    style={{ background: 'rgba(34,229,255,0.3)' }}
+                  />
+                )}
+                <MoreHorizontal
+                  className="w-5 h-5 relative z-10 transition-all duration-200"
+                  style={{
+                    color: isMoreActive || moreOpen ? '#22e5ff' : 'rgba(148,180,195,0.6)',
+                    strokeWidth: isMoreActive || moreOpen ? 2 : 1.75,
+                  }}
+                />
+              </div>
+
+              <span
+                className="font-mono text-[9px] font-bold uppercase tracking-widest transition-colors duration-200 leading-none"
+                style={{
+                  color: isMoreActive || moreOpen ? '#22e5ff' : 'rgba(148,180,195,0.6)',
+                }}
+              >
+                More
+              </span>
+
+              {isMoreActive && (
+                <div
+                  className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
+                  style={{ backgroundColor: '#22e5ff', boxShadow: '0 0 6px #22e5ff' }}
+                />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </nav>
