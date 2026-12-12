@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { User } from 'lucide-react';
-import srijanLogo from '../assets/srijan-golden-logo.jpg';
+import srijanLogo from '../assets/srijan-golden-logo-transparent.png';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -71,10 +71,12 @@ export default function Navbar() {
             <img
               src={srijanLogo}
               alt="Srijan - Together, We Create"
-              className={`w-auto object-contain mix-blend-screen
+              className={`w-auto object-contain
                 transition-all duration-300
-                group-hover:brightness-125 ${isScrolled
-                  ? 'h-9 sm:h-10 lg:h-12'
+                drop-shadow-[0_0_12px_rgba(245,158,11,0.28)]
+                group-hover:drop-shadow-[0_0_18px_rgba(245,158,11,0.5)]
+                group-hover:scale-[1.02] ${isScrolled
+                  ? 'h-9 sm:h-11 lg:h-12'
                   : 'h-10 sm:h-12 lg:h-14'
                 }`}
             />
