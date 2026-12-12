@@ -295,9 +295,9 @@ export default function AdminLayout() {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="mx-3 mb-2.5">
+        <div className="mx-2 mb-2.5">
           <div
-            className="relative grid grid-cols-5 items-center rounded-2xl px-1 py-1.5"
+            className="relative grid grid-cols-6 items-center rounded-2xl px-1 py-1.5"
             style={{
               background: 'linear-gradient(135deg, rgba(7,10,24,0.96) 0%, rgba(11,16,36,0.98) 100%)',
               border: '1px solid rgba(245,158,11,0.22)',
@@ -339,7 +339,7 @@ export default function AdminLayout() {
                     }}
                   >
                     <Icon
-                      size={18}
+                      size={17}
                       className="relative z-10 transition-colors"
                       style={{
                         color: active ? '#FBBF24' : 'rgba(148,163,184,0.7)',
@@ -349,7 +349,7 @@ export default function AdminLayout() {
                   </div>
 
                   <span
-                    className="relative z-10 font-mono text-[9px] font-bold uppercase tracking-wider leading-none"
+                    className="relative z-10 font-mono text-[8.5px] sm:text-[9px] font-bold uppercase tracking-tight sm:tracking-wider leading-none truncate max-w-full px-0.5"
                     style={{
                       color: active ? '#FBBF24' : 'rgba(148,163,184,0.65)',
                     }}
