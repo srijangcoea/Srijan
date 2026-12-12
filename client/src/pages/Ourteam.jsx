@@ -32,7 +32,12 @@ const STUDENTS_CORE_ROLES = [
   },
   {
     role: 'Event Associate, Srijan',
-    members: ['Miss. Samrudhi Take', 'Mr. Magan Susurkar'],
+    members: ['Miss. Samrudhi Take'],
+    accent: 'cyan',
+  },
+  {
+    role: 'Event Associate, Srijan',
+    members: ['Mr. Magan Susurkar'],
     accent: 'cyan',
   },
 ];
@@ -188,12 +193,12 @@ export default function Ourteam() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
-              {STUDENTS_CORE_ROLES.map((item) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+              {STUDENTS_CORE_ROLES.map((item, idx) => {
                 const isGold = item.accent === 'gold';
                 return (
                   <div
-                    key={item.role}
+                    key={`${item.role}-${idx}`}
                     className={`p-6 rounded-2xl bg-[#151c26] border relative overflow-hidden ${
                       isGold
                         ? 'border-[#ffd799]/40 shadow-[0_0_24px_rgba(255,215,153,0.1)]'
