@@ -17,7 +17,7 @@ import {
 import { getAttendance, markAttendance, getAttendanceStats, getAllRegistrations, getCachedData } from '../../services/adminService';
 import { notify } from '../../utils/toast';
 
-const EVENT_LIST = ['ALL', 'HACK', 'KBC', 'PCB', 'CAD', 'BRG', 'CIRCUIT'];
+const EVENT_LIST = ['ALL', 'HACK', 'KBC', 'PCB', 'CAD', 'BRG', 'CIRCUIT', 'INSTRONIX'];
 
 function buildCombinedAttendance(attList = [], regList = []) {
   const attendanceMap = new Map();

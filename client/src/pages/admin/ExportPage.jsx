@@ -23,6 +23,7 @@ const EVENTS = [
   { code: 'CAD', name: 'CAD Modeling' },
   { code: 'BRG', name: 'Bridge Making' },
   { code: 'CIRCUIT', name: 'Circuit Making' },
+  { code: 'INSTRONIX', name: 'INSTRONIX' },
 ];
 
 const REPORT_TYPES = [

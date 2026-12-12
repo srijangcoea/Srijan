@@ -25,6 +25,7 @@ const PRIZE_MAP = {
   'event-4': '₹20,000',
   'event-5': '₹20,000',
   'event-6': '₹20,000',
+  'event-7': 'To be announced',
 };
 
 const TAG_MAP = {
@@ -34,6 +35,7 @@ const TAG_MAP = {
   'event-4': 'DESIGN // 3D',
   'event-5': 'CIVIL // STRENGTH',
   'event-6': 'ANALOG // DIGITAL',
+  'event-7': 'INSTRUMENTATION // CONTROL',
 };
 
 export default function EventDetails({ event, onOpenBrochure }) {

@@ -12,6 +12,7 @@ const TAG_MAP = {
   'event-4': 'DESIGN // 3D',
   'event-5': 'CIVIL // STRENGTH',
   'event-6': 'ANALOG // DIGITAL',
+  'event-7': 'INSTRUMENTATION // CONTROL',
 };
 
 export default function EventDetailsPage() {

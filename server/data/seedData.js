@@ -113,4 +113,23 @@ export const initialEvents = [
     date: 'To be announced',
     venue: 'To be announced',
   },
+  {
+    slug: 'event-7',
+    name: 'INSTRONIX',
+    code: 'INSTRONIX',
+    category: 'Instrumentation & Automation',
+    tagline: 'Think. Detect. Control. Conquer!',
+    description:
+      'An exciting, multi-round technical event designed exclusively for Instrumentation Engineering students—testing technical IQ, sensor detection, fault finding, and automation design.',
+    fullDescription:
+      'INSTRONIX is an exciting, multi-round technical event designed exclusively for Instrumentation Engineering students. Participants will step into the role of young instrumentation engineers and take on a series of fun yet challenging tasks that test their technical knowledge, observation skills, logical thinking, and problem-solving abilities. Featuring Round 1 (Instrumentation and Electronics IQ), Round 2 (Sensor Detective), and Round 3 (Fault Finder & Automation Challenge). Think. Detect. Control. Conquer!',
+    registrationType: 'individual',
+    minTeamSize: 1,
+    maxTeamSize: 1,
+    registrationOpen: true,
+    brochure: '/brochures/event-7.pdf',
+    icon: 'Gauge',
+    date: 'To be announced',
+    venue: 'To be announced',
+  },
 ];

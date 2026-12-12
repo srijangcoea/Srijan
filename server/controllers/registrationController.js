@@ -28,6 +28,9 @@ const EVENT_CODE_MAP = {
   'event-6': 'CIRCUIT',
   '6': 'CIRCUIT',
   'circuit': 'CIRCUIT',
+  'event-7': 'INSTRONIX',
+  '7': 'INSTRONIX',
+  'instronix': 'INSTRONIX',
 };
 
 const getEventCodeFromSlug = (slug) => {

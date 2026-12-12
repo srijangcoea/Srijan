@@ -38,6 +38,7 @@ const EVENT_TABS = [
   { code: 'CAD', label: 'CAD Model' },
   { code: 'BRG', label: 'Bridge Making' },
   { code: 'CIRCUIT', label: 'Circuit Making' },
+  { code: 'INSTRONIX', label: 'INSTRONIX' },
 ];
 
 export default function RegistrationsPage() {
@@ -98,7 +99,8 @@ export default function RegistrationsPage() {
           (activeTab === 'PCB' && (eventCode.includes('PCB') || reg.eventId === 'event-3')) ||
           (activeTab === 'CAD' && (eventCode.includes('CAD') || reg.eventId === 'event-4')) ||
           (activeTab === 'BRG' && (eventCode.includes('BRG') || reg.eventId === 'event-5')) ||
-          (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-6'));
+          (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-6')) ||
+          (activeTab === 'INSTRONIX' && (eventCode.includes('INSTRONIX') || reg.eventId === 'event-7'));
         if (!tabMatch) return false;
       }
 

@@ -491,6 +491,82 @@ export const events = [
       contact: "To be announced"
     }
   ]
+},
+  {
+  id: "event-7",
+  number: "07",
+  name: "INSTRONIX",
+  category: "Instrumentation & Automation",
+  tagline: "Think. Detect. Control. Conquer!",
+  registrationType: "individual",
+  code: "INSTRONIX",
+  minTeamSize: 1,
+  maxTeamSize: 1,
+
+  description:
+    "An exciting, multi-round technical event designed exclusively for Instrumentation Engineering students—testing technical IQ, sensor detection, fault finding, and automation design.",
+
+  fullDescription:
+    "INSTRONIX is an exciting, multi-round technical event designed exclusively for Instrumentation Engineering students. Participants will step into the role of young instrumentation engineers and take on a series of fun yet challenging tasks that test their technical knowledge, observation skills, logical thinking, and problem-solving abilities. Featuring Round 1 – Instrumentation and Electronics IQ, Round 2 – Sensor Detective, and Round 3 – Fault Finder & real-world automation design challenge, this is your chance to explore the exciting world of instrumentation and experience engineering beyond textbooks. Think. Detect. Control. Conquer!",
+
+  icon: "Gauge",
+
+  /* BROCHURE: Place PDF file inside public/brochures/event-7.pdf */
+  brochure: "/brochures/event-7.pdf",
+  brochureAvailable: false,
+
+  /* GOOGLE FORM: Replace with your actual Google Form link */
+  registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
+
+  date: "To be announced",
+  venue: "To be announced",
+  teamSize: "Individual",
+  prizePool: "To be announced",
+
+  rules: [
+    "This event is designed exclusively for Instrumentation Engineering students.",
+    "Participants must complete registration within the specified registration period.",
+    "Round 1 – Instrumentation and Electronics IQ: An individual quiz testing fundamental instrumentation and electronics concepts.",
+    "Round 2 – Sensor Detective: Participants must accurately identify sensors, instruments, and electronic components within the allotted time.",
+    "Round 3 – Fault Finder: Participants will solve practical troubleshooting challenges, identify system faults, and design a solution for a real-world automation challenge.",
+    "Only the instruments, datasheets, or tools permitted by the organizers may be used during the rounds.",
+    "Participants must follow all laboratory and equipment safety instructions.",
+    "The decision of the judging panel will be considered final."
+  ],
+
+  schedule: [
+    {
+      time: "TBA",
+      activity: "Registration & Verification"
+    },
+    {
+      time: "TBA",
+      activity: "Round 1 – Instrumentation & Electronics IQ"
+    },
+    {
+      time: "TBA",
+      activity: "Round 2 – Sensor Detective"
+    },
+    {
+      time: "TBA",
+      activity: "Round 3 – Fault Finder & Automation Challenge"
+    },
+    {
+      time: "TBA",
+      activity: "Evaluation & Results"
+    },
+    {
+      time: "TBA",
+      activity: "Prize Distribution"
+    }
+  ],
+
+  coordinators: [
+    {
+      name: "Student Coordinator",
+      contact: "To be announced"
+    }
+  ]
 }
 ];
 

@@ -9,6 +9,7 @@ import {
   Cpu,
   Box,
   Layers,
+  Gauge,
   ChevronRight
 } from 'lucide-react';
 
@@ -72,6 +73,16 @@ const EVENT_CONFIGS = {
     prizeSubtitle: 'CASH REWARDS',
     team: '1–2 Members',
     chips: ['Breadboard Test', 'Signal Tuning', 'Component Kit']
+  },
+  'event-7': {
+    tag: 'INSTRUMENTATION // CONTROL',
+    number: '07',
+    icon: Gauge,
+    iconColor: '#ffd799',
+    prize: 'TBA',
+    prizeSubtitle: 'CASH REWARDS',
+    team: 'Individual',
+    chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']
   }
 };
 

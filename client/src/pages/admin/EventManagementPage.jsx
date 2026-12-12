@@ -101,7 +101,7 @@ export default function EventManagementPage() {
           <h1 className="font-display text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             Event Management
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
-              6 CORE COMPETITIONS
+              {eventsList.length || 7} CORE COMPETITIONS
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
