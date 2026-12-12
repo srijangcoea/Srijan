@@ -6,6 +6,7 @@ import {
 } from '../services/api';
 import { events } from '../data/events';
 import DynamicIcon from '../components/DynamicIcon';
+import { useAuth } from '../contexts/AuthContext';
 import { notify } from '../utils/toast';
 import {
   Users,
@@ -29,14 +30,12 @@ import {
   BookOpen,
 } from 'lucide-react';
 
-const ADMIN_PASSCODE = 'srijan2026';
-
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem('srijan_admin_auth') === 'true';
-  });
-  const [passcode, setPasscode] = useState('');
+  const { isAuthenticated, login, logout } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
   const [registrations, setRegistrations] = useState([]);
   const [stats, setStats] = useState(null);
@@ -52,21 +51,22 @@ export default function AdminPage() {
   const [activeDetail, setActiveDetail] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
-  // Authenticate Admin
-  const handleLogin = (e) => {
+  // Authenticate Admin via backend API
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (passcode.trim() === ADMIN_PASSCODE || passcode.trim().toLowerCase() === 'admin') {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('srijan_admin_auth', 'true');
-      setAuthError('');
-    } else {
-      setAuthError('Invalid passcode. (Hint: default passcode is "srijan2026")');
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      await login(email.trim(), password);
+    } catch (err) {
+      setAuthError(err.message || 'Invalid email or password.');
+    } finally {
+      setAuthLoading(false);
     }
   };
 
   const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem('srijan_admin_auth');
+    logout();
   };
 
   // Load Data
@@ -217,18 +217,32 @@ export default function AdminPage() {
             SRIJAN 2026 Admin Portal
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mb-6">
-            Enter authorized passcode to view and manage event registrations.
+            Enter your email and password to view and manage event registrations.
           </p>
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
             <div>
               <input
+                type="email"
+                name="srijan_admin_email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="off"
+                readOnly
+                onFocus={(e) => e.target.removeAttribute('readonly')}
+                required
+                className="w-full px-4 py-3 rounded-xl bg-space-950 border border-white/10 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors mb-3"
+              />
+              <input
                 type="password"
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Enter admin passcode"
-                className="w-full px-4 py-3 rounded-xl bg-space-950 border border-white/10 text-white text-center text-base tracking-widest focus:outline-none focus:border-amber-500 transition-colors"
-                autoFocus
+                name="srijan_admin_pwd"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                readOnly
+                onFocus={(e) => e.target.removeAttribute('readonly')}
+                required
+                className="w-full px-4 py-3 rounded-xl bg-space-950 border border-white/10 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors"
               />
               {authError && (
                 <p className="text-xs text-red-400 mt-2 flex items-center justify-center gap-1">
@@ -240,15 +254,12 @@ export default function AdminPage() {
 
             <button
               type="submit"
-              className="w-full py-3 px-6 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-500 shadow-md shadow-orange-500/25 transition-all"
+              disabled={authLoading}
+              className="w-full py-3 px-6 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-500 shadow-md shadow-orange-500/25 transition-all disabled:opacity-50"
             >
-              Access Dashboard
+              {authLoading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <p className="text-[11px] font-mono text-slate-500 mt-6">
-            Default passcode: <span className="text-amber-400/80">srijan2026</span>
-          </p>
         </div>
       </div>
     );
@@ -339,7 +350,7 @@ export default function AdminPage() {
             <div className="text-3xl font-display font-extrabold text-white">
               {events.length}
             </div>
-            <div className="text-[11px] text-slate-500 font-mono mt-1">SRIJAN 2026 flagship events</div>
+            <div className="text-[11px] text-slate-500 font-mono mt-1">SRIJAN 2026 events</div>
           </div>
         </div>
 

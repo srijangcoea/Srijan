@@ -2,15 +2,7 @@
  * Srijan Backend API Client
  */
 
-const rawApiUrl = import.meta.env.VITE_API_URL;
-
-const formatApiBase = (url) => {
-  if (!url || !url.trim()) return '/api';
-  const clean = url.trim().replace(/\/+$/, '');
-  return clean.endsWith('/api') ? clean : `${clean}/api`;
-};
-
-const API_BASE = formatApiBase(rawApiUrl);
+import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
 async function safeJsonParse(res) {
   const contentType = res.headers.get('content-type') || '';

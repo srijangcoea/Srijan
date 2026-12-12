@@ -32,6 +32,7 @@ import { notify } from '../../utils/toast';
 
 const EVENT_TABS = [
   { code: 'ALL', label: 'All Events' },
+<<<<<<< HEAD
   { code: 'HACK', label: 'Hackathon' },
   { code: 'KBC', label: 'KBC Quiz' },
   { code: 'PCB', label: 'PCB Design' },
@@ -39,6 +40,16 @@ const EVENT_TABS = [
   { code: 'BRG', label: 'Bridge Making' },
   { code: 'CIRCUIT', label: 'Circuit Making' },
   { code: 'INSTRONIX', label: 'INSTRONIX' },
+=======
+  { code: 'HACK', label: 'HACKFORGE' },
+  { code: 'EXPO', label: 'TechVista' },
+  { code: 'CAD', label: 'DesignX' },
+  { code: 'BRG', label: 'BridgeCraft' },
+  { code: 'CIRCUIT', label: 'Circuit Mania' },
+  { code: 'PCB', label: 'PCB RIX' },
+  { code: 'KBC', label: 'KBC' },
+  { code: 'ADMAD', label: 'AD-Mad' },
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 ];
 
 export default function RegistrationsPage() {
@@ -80,7 +91,7 @@ export default function RegistrationsPage() {
   };
 
   useEffect(() => {
-    fetchData(false);
+    fetchData(true);
   }, []);
 
   // Filtered dataset
@@ -95,12 +106,22 @@ export default function RegistrationsPage() {
           eventCode === activeTab ||
           eventCode.includes(activeTab) ||
           (activeTab === 'HACK' && (eventCode.includes('HACK') || reg.eventId === 'event-1')) ||
+<<<<<<< HEAD
           (activeTab === 'KBC' && (eventCode.includes('KBC') || reg.eventId === 'event-2')) ||
           (activeTab === 'PCB' && (eventCode.includes('PCB') || reg.eventId === 'event-3')) ||
           (activeTab === 'CAD' && (eventCode.includes('CAD') || reg.eventId === 'event-4')) ||
           (activeTab === 'BRG' && (eventCode.includes('BRG') || reg.eventId === 'event-5')) ||
           (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-6')) ||
           (activeTab === 'INSTRONIX' && (eventCode.includes('INSTRONIX') || reg.eventId === 'event-7'));
+=======
+          (activeTab === 'EXPO' && (eventCode.includes('EXPO') || reg.eventId === 'event-2')) ||
+          (activeTab === 'CAD' && (eventCode.includes('CAD') || reg.eventId === 'event-3')) ||
+          (activeTab === 'BRG' && (eventCode.includes('BRG') || reg.eventId === 'event-4')) ||
+          (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-5')) ||
+          (activeTab === 'PCB' && (eventCode.includes('PCB') || reg.eventId === 'event-6')) ||
+          (activeTab === 'KBC' && (eventCode.includes('KBC') || reg.eventId === 'event-7')) ||
+          (activeTab === 'ADMAD' && (eventCode.includes('ADMAD') || reg.eventId === 'event-8'));
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
         if (!tabMatch) return false;
       }
 
@@ -262,20 +283,20 @@ export default function RegistrationsPage() {
         cell: ({ row }) => {
           const r = row.original;
           const lead = r.teamLeader || r.participant || r.leader;
-          const isTeam = r.registrationType === 'team' || r.teamName || (r.members && r.members.length > 0);
+          const isTeam = r.registrationType === 'team' || (r.members && r.members.length > 0);
           return (
             <div className="min-w-[160px]">
               <div className="font-semibold text-white text-xs flex items-center gap-1.5 flex-wrap">
                 <span>{r.teamName || r.team_name || lead?.name || r.name || 'Participant'}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
-                  isTeam
+                  isTeam && (r.members?.length || 0) > 0
                     ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/20'
                     : 'bg-slate-800 text-slate-400 border border-white/10'
                 }`}>
-                  {isTeam ? `Team (${(r.members?.length || 0) + 1})` : 'Solo'}
+                  {isTeam && (r.members?.length || 0) > 0 ? `Team (${(r.members?.length || 0) + 1})` : 'Solo'}
                 </span>
               </div>
-              {isTeam && (
+              {(isTeam || r.teamName || r.team_name) && (
                 <div className="text-[11px] text-slate-400 mt-0.5">
                   Lead: <span className="text-slate-300">{lead?.name || r.name || '—'}</span>
                 </div>

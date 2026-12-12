@@ -17,6 +17,7 @@ import { generatePdf } from '../../utils/pdfExport';
 
 const EVENTS = [
   { code: 'ALL', name: 'All Events (Combined)' },
+<<<<<<< HEAD
   { code: 'HACK', name: 'Hackathon' },
   { code: 'KBC', name: 'KBC Quiz' },
   { code: 'PCB', name: 'PCB Designing' },
@@ -24,6 +25,16 @@ const EVENTS = [
   { code: 'BRG', name: 'Bridge Making' },
   { code: 'CIRCUIT', name: 'Circuit Making' },
   { code: 'INSTRONIX', name: 'INSTRONIX' },
+=======
+  { code: 'HACK', name: 'HACKFORGE (Hackathon)' },
+  { code: 'EXPO', name: 'TechVista (Project Expo)' },
+  { code: 'CAD', name: 'DesignX (CAD Modeling)' },
+  { code: 'BRG', name: 'BridgeCraft (Bridge Making)' },
+  { code: 'CIRCUIT', name: 'Circuit Mania (Circuit Making)' },
+  { code: 'PCB', name: 'PCB RIX (PCB Designing)' },
+  { code: 'KBC', name: 'KBC' },
+  { code: 'ADMAD', name: 'AD-Mad' },
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 ];
 
 const REPORT_TYPES = [
@@ -49,8 +60,8 @@ export default function ExportPage() {
 
   useEffect(() => {
     Promise.all([
-      getAllRegistrations().catch(() => ({ success: false, data: [] })),
-      getAttendance().catch(() => ({ success: false, data: [] })),
+      getAllRegistrations({}, { force: true }).catch(() => ({ success: false, data: [] })),
+      getAttendance({}, { force: true }).catch(() => ({ success: false, data: [] })),
     ])
       .then(([regRes, attRes]) => {
         if (regRes.success && Array.isArray(regRes.data)) {

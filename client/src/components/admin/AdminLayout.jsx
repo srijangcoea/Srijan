@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Calendar, ClipboardCheck, Download,
-  LogOut, Menu, X, ChevronRight, Search, Command, ExternalLink
+  LogOut, Menu, X, ChevronRight, Search, Command, ExternalLink, Power
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notify } from '../../utils/toast';
@@ -13,6 +13,7 @@ const navItems = [
   { path: '/admin/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
   { path: '/admin/registrations', label: 'Registrations', shortLabel: 'Regs', icon: Users },
   { path: '/admin/events', label: 'Event Management', shortLabel: 'Events', icon: Calendar },
+  { path: '/admin/registration-control', label: 'Registration Control', shortLabel: 'Control', icon: Power },
   { path: '/admin/attendance', label: 'Attendance', shortLabel: 'Attend', icon: ClipboardCheck },
   { path: '/admin/export', label: 'Export Data', shortLabel: 'Export', icon: Download },
 ];
@@ -23,6 +24,7 @@ const preloadAdminChunks = () => {
     () => import('../../pages/admin/DashboardPage'),
     () => import('../../pages/admin/RegistrationsPage'),
     () => import('../../pages/admin/EventManagementPage'),
+    () => import('../../pages/admin/RegistrationControlPage'),
     () => import('../../pages/admin/AttendancePage'),
     () => import('../../pages/admin/ExportPage'),
   ];

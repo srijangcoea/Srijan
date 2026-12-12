@@ -3,9 +3,13 @@ import express from 'express';
 import cors from 'cors';
 
 import { connectDB, checkDBConnection } from './config/db.js';
+import { ensureDefaultAdmin } from './controllers/adminController.js';
+import { syncEventsWithSeed } from './controllers/eventController.js';
+import { getOrCreateRegistrationSettings } from './controllers/settingsController.js';
 import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
@@ -22,8 +26,9 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, postman) or matching allowed list
-      if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+      // Allow requests with no origin (like mobile apps, curl, postman), allowed list, or any Vercel preview/prod deployment
+      const isVercelOrigin = origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+      if (!origin || allowedOrigins.includes(origin) || isVercelOrigin || process.env.NODE_ENV !== 'production') {
         callback(null, true);
       } else {
         callback(new Error('CORS not allowed for this origin'));
@@ -35,6 +40,35 @@ app.use(
 
 // JSON body parser
 app.use(express.json());
+
+let initialized = false;
+let initPromise = null;
+const ensureInitialized = async () => {
+  if (initialized && checkDBConnection()) return;
+  if (!initPromise) {
+    initPromise = (async () => {
+      const connected = checkDBConnection() ? true : await connectDB();
+      if (connected && !initialized) {
+        await Promise.all([
+          ensureDefaultAdmin(),
+          syncEventsWithSeed(),
+          getOrCreateRegistrationSettings(),
+        ]);
+        initialized = true;
+      }
+    })().finally(() => {
+      initPromise = null;
+    });
+  }
+  await initPromise;
+};
+
+// Ensure DB & seed sync for both standalone and serverless deployments
+app.use(async (req, res, next) => {
+  if (req.path === '/api/health') return next();
+  await ensureInitialized();
+  next();
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -49,6 +83,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/events', eventRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Error Handling Middlewares
 app.use(notFoundHandler);
@@ -57,7 +92,7 @@ app.use(errorHandler);
 // Start server
 const startServer = async () => {
   try {
-    await connectDB();
+    await ensureInitialized();
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
       console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);

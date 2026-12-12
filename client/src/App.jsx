@@ -22,12 +22,14 @@ const SchedulePage = lazy(() => import('./pages/SchedulePage'));
 
 // Lazy loaded Admin imports
 import { AuthProvider } from './contexts/AuthContext';
+import { RegistrationStatusProvider } from './contexts/RegistrationStatusContext';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
 const RegistrationsPage = lazy(() => import('./pages/admin/RegistrationsPage'));
 const EventManagementPage = lazy(() => import('./pages/admin/EventManagementPage'));
+const RegistrationControlPage = lazy(() => import('./pages/admin/RegistrationControlPage'));
 const AttendancePage = lazy(() => import('./pages/admin/AttendancePage'));
 const ExportPage = lazy(() => import('./pages/admin/ExportPage'));
 
@@ -45,7 +47,8 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <Toaster
+      <RegistrationStatusProvider>
+        <Toaster
         position="top-right"
         containerClassName="!z-[99999]"
         containerStyle={{
@@ -95,6 +98,7 @@ export default function App() {
                   <Route path="/admin/dashboard" element={<DashboardPage />} />
                   <Route path="/admin/registrations" element={<RegistrationsPage />} />
                   <Route path="/admin/events" element={<EventManagementPage />} />
+                  <Route path="/admin/registration-control" element={<RegistrationControlPage />} />
                   <Route path="/admin/attendance" element={<AttendancePage />} />
                   <Route path="/admin/export" element={<ExportPage />} />
                 </Route>
@@ -116,6 +120,7 @@ export default function App() {
           </Suspense>
         )}
       </div>
+      </RegistrationStatusProvider>
     </AuthProvider>
   );
 }

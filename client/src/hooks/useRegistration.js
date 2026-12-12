@@ -88,7 +88,7 @@ export function useRegistration(eventsList = []) {
     },
   });
 
-  const { register, handleSubmit, reset, setValue, getValues, watch, formState } = form;
+  const { register, handleSubmit, reset, setValue, getValues, watch, clearErrors, formState } = form;
 
   // On mount, auto-sync any pending registrations that failed earlier
   useEffect(() => {
@@ -111,12 +111,12 @@ export function useRegistration(eventsList = []) {
       setValue('teamSize', initialSlots);
 
       // Pre-fill members from buffer
-      if (newIsTeam) {
+      if (newIsTeam && initialSlots > 1) {
         const neededMembers = memberBufferRef.current.slice(0, initialSlots - 1);
         setValue('members', neededMembers);
       } else {
         setValue('members', []);
-        setValue('teamName', '');
+        clearErrors('members');
       }
 
       // Update URL query param ?event=<CODE>
@@ -147,6 +147,12 @@ export function useRegistration(eventsList = []) {
     setTeamSize(newSize);
     setValue('teamSize', newSize, { shouldValidate: true });
 
+    if (newSize <= 1) {
+      setValue('members', []);
+      clearErrors('members');
+      return;
+    }
+
     // Slice from preserved buffer
     const updatedMembers = memberBufferRef.current.slice(0, newSize - 1);
     setValue('members', updatedMembers, { shouldValidate: true });
@@ -158,7 +164,7 @@ export function useRegistration(eventsList = []) {
     setErrorToast(null);
 
     try {
-      const result = await submitRegistration(data, selectedEvent);
+      const result = await submitRegistration({ ...data, teamSize }, selectedEvent);
       if (result.success) {
         setSuccessData(result.data);
         if (typeof window !== 'undefined') {
@@ -166,12 +172,12 @@ export function useRegistration(eventsList = []) {
         }
         notify.success(
           'Registration Confirmed',
-          `Transaction ID: #${result.data.registrationId}`
+          `Registration ID: #${result.data.registrationId}`
         );
       }
     } catch (err) {
-      console.error('Registration dispatch error:', err);
-      const msg = err.message || 'Failed to submit registration. Please verify parameters.';
+      console.error('Registration error:', err);
+      const msg = err.message || 'Failed to submit registration. Please check your details.';
       setErrorToast(msg);
       notify.error('Registration Failed', msg);
     } finally {

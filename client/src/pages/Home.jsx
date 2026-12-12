@@ -50,7 +50,7 @@ export default function Home() {
               to="/about"
               className="inline-flex items-center gap-2 text-sm font-mono text-[#00daf3] hover:text-white group transition-colors"
             >
-              <span>Explore Srijan's legacy and symposium chronicle</span>
+              <span>Learn more about Srijan 2026</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -58,7 +58,7 @@ export default function Home() {
       </section>
 
       {/* ==================================================================== */}
-      {/* 3. FLAGSHIP COMPETITIONS PREVIEW                                      */}
+      {/* 3. COMPETITIONS PREVIEW                                              */}
       {/* ==================================================================== */}
       <section id="events" className="py-20 sm:py-28 px-6 lg:px-12 relative scroll-mt-20 content-auto">
         <div className="max-w-7xl mx-auto flex flex-col gap-12 sm:gap-14">
@@ -67,10 +67,10 @@ export default function Home() {
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-xs sm:text-sm text-[#00daf3] uppercase tracking-widest font-semibold">
-                // FEATURED_EVENTS_CATALOG
+                SRIJAN 2026 EVENTS
               </span>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#dce3f0] font-bold tracking-tight">
-                Flagship Competitions
+                Competitions
               </h2>
             </div>
             
@@ -78,7 +78,7 @@ export default function Home() {
               to="/events"
               className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm text-[#00daf3] hover:text-white uppercase tracking-wider font-bold transition-colors group self-start md:self-auto"
             >
-              <span>View All 25+ Events</span>
+              <span>View All Events</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </Reveal>

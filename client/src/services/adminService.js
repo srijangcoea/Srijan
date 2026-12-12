@@ -6,13 +6,7 @@
  */
 
 import { events as defaultEvents } from '../data/events.js';
-
-const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:9000';
-const API_BASE = (() => {
-  const clean = (rawApiUrl || '').trim().replace(/\/+$/, '');
-  if (!clean) return '/api';
-  return clean.endsWith('/api') ? clean : `${clean}/api`;
-})();
+import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('srijan_admin_token');
@@ -23,7 +17,16 @@ const getAuthHeaders = () => {
 };
 
 const handleResponse = async (res) => {
-  const data = await res.json();
+  const rawText = await res.text();
+  let data = {};
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
+      throw new Error('Backend server is waking up or temporarily unavailable. Please try again in a few seconds.');
+    }
+    throw new Error(`Unexpected server response (HTTP ${res.status}).`);
+  }
   if (!res.ok) {
     throw new Error(data.message || `Request failed with status ${res.status}`);
   }
@@ -120,25 +123,22 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 // ─── Auth ──────────────────────────────────────────────
 export const adminLogin = async (email, password) => {
   invalidateAdminCache();
-  const res = await fetch(`${API_BASE}/admin/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch {
+    throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);
+  }
   return handleResponse(res);
 };
 
 export const getAdminProfile = async () => {
   const res = await fetch(`${API_BASE}/admin/me`, {
     headers: getAuthHeaders(),
-  });
-  return handleResponse(res);
-};
-
-export const seedAdmin = async () => {
-  const res = await fetch(`${API_BASE}/admin/seed`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
   });
   return handleResponse(res);
 };
@@ -367,6 +367,26 @@ export const updateAdminEvent = async (id, data) => {
     });
   }
   return result;
+};
+
+// ─── Registration Control Settings ──────────────────────────────────────────
+export const getRegistrationSettings = async () => {
+  const res = await fetch(`${API_BASE}/settings/registration?_t=${Date.now()}`, {
+    cache: 'no-store',
+    headers: { 'Cache-Control': 'no-cache' },
+  });
+  return handleResponse(res);
+};
+
+export const updateRegistrationSettings = async (payload) => {
+  const res = await fetch(`${API_BASE}/admin/settings/registration`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const data = await handleResponse(res);
+  invalidateAdminCache('dashboard', 'events');
+  return data;
 };
 
 // ─── Pre-warm all core admin datasets in parallel ───────────────────────────

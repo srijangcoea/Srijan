@@ -5,31 +5,18 @@ import {
   Mail,
   MapPin,
   Calendar,
-  Sparkles,
-  ArrowRight,
   ArrowUp,
-  CheckCircle2,
   Terminal,
-  ExternalLink,
   Heart,
   Shield,
-  Layers,
-  Award,
-  HelpCircle,
-  Users,
-  Instagram,
-  Linkedin,
-  Github
+  Instagram
 } from 'lucide-react';
-import { events, siteConfig } from '../data/events';
+import { siteConfig } from '../data/events';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import sMarkImg from '../assets/srijan-s-mark.png';
 
 export default function Footer() {
-  // Newsletter subscription state
-  const [email, setEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
-  const [newsletterError, setNewsletterError] = useState('');
-
+  const { registrationOpen } = useRegistrationStatus();
   // Interactive Easter egg state (Clicking logo 5 times)
   const [clickCount, setClickCount] = useState(0);
   const [easterEggActive, setEasterEggActive] = useState(false);
@@ -73,34 +60,6 @@ export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  // Newsletter submission handler
-  const handleNewsletterSubmit = (e) => {
-    e.preventDefault();
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      setNewsletterError('Please enter a valid email address');
-      return;
-    }
-
-    setNewsletterError('');
-    setNewsletterStatus('loading');
-
-    // Simulate API request delay
-    setTimeout(() => {
-      setNewsletterStatus('success');
-      setEmail('');
-      setTimeout(() => setNewsletterStatus('idle'), 5000);
-    }, 800);
-  };
-
-  // Sponsor placeholder logos
-  const sponsorPartners = [
-    { name: 'Quantum Cloud', role: 'Title Sponsor' },
-    { name: 'Apex AI Labs', role: 'Platform Partner' },
-    { name: 'CyberShield', role: 'Security Partner' },
-    { name: 'DevMatrix', role: 'Community Partner' },
-    { name: 'Starlight Tech', role: 'Media Partner' }
-  ];
 
   // Quick navigation links
   const quickLinks = [
@@ -225,13 +184,20 @@ export default function Footer() {
                 </li>
               ))}
               <li>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 text-[#22e5ff] font-medium hover:text-white transition-colors group"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff] group-hover:scale-125 transition-transform" />
-                  <span>Register for Events</span>
-                </Link>
+                {registrationOpen ? (
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-2 text-[#22e5ff] font-medium hover:text-white transition-colors group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff] group-hover:scale-125 transition-transform" />
+                    <span>Register for Events</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-rose-400/80 font-medium cursor-not-allowed">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                    <span>Registrations Closed</span>
+                  </span>
+                )}
               </li>
             </ul>
           </Reveal>
@@ -257,69 +223,21 @@ export default function Footer() {
             </ul>
           </Reveal>
 
-          {/* Col 4: Newsletter & Contact (lg: 4 cols) */}
+          {/* Col 4: Contact & Socials (lg: 4 cols) */}
           <Reveal delay={270} className="lg:col-span-4 space-y-5">
             <div>
-              <h4 className="text-xs font-mono font-bold tracking-widest uppercase text-[#22e5ff] mb-1 flex items-center gap-1.5">
+              <h4 className="text-xs font-mono font-bold tracking-widest uppercase text-[#22e5ff] mb-2 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#22e5ff] shadow-[0_0_6px_#22e5ff]" />
-                Stay Updated
+                Connect With Us
               </h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Subscribe for problem statement releases, workshop schedules, and bounty announcements.
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                Have questions about events or registrations? Reach out to the Srijan 2026 organizing team.
               </p>
-            </div>
 
-            {/* Newsletter Input */}
-            <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-              <div className="flex gap-2">
-                <div className="relative flex-grow">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="YourEmail@domain.com"
-                    aria-label="Newsletter email address"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#081522] border border-[#22e5ff]/20 rounded-lg text-slate-200 placeholder-slate-400 focus:outline-none focus:border-[#22e5ff] focus:ring-1 focus:ring-[#22e5ff] transition-colors"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
-                  className="px-4 py-2.5 bg-[#22e5ff] hover:bg-[#00daf3] disabled:opacity-60 text-[#00363d] font-bold rounded-lg text-xs transition-all flex items-center justify-center shrink-0 shadow-md shadow-[#22e5ff]/20 hover:shadow-[0_0_20px_rgba(34,229,255,0.4)]"
-                  aria-label="Subscribe to newsletter"
-                >
-                  {newsletterStatus === 'loading' ? (
-                    <span className="w-4 h-4 border-2 border-[#00363d]/40 border-t-[#00363d] rounded-full animate-spin" />
-                  ) : newsletterStatus === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#00363d]" />
-                  ) : (
-                    'Subscribe'
-                  )}
-                </button>
-              </div>
-
-              {newsletterError && (
-                <p className="text-[11px] text-rose-400">{newsletterError}</p>
-              )}
-
-              {newsletterStatus === 'success' && (
-                <p className="text-[11px] text-[#22e5ff] flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#22e5ff]" />
-                  You're registered for Srijan 2026 dispatches!
-                </p>
-              )}
-            </form>
-
-            {/* Contact Details & Social Icons Strip */}
-            <div className="pt-2 border-t border-white/5">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                  Connect & Socialize
-                </p>
+              <div className="mb-4">
                 <a
                   href={`mailto:${siteConfig.contactEmail || 'srijan.gcoea@gmail.com'}`}
-                  className="text-xs text-[#22e5ff] hover:text-[#22e5ff]/80 transition-colors flex items-center gap-1"
+                  className="text-xs text-[#22e5ff] hover:text-[#22e5ff]/80 transition-colors inline-flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{siteConfig.contactEmail || 'srijan.gcoea@gmail.com'}</span>
@@ -336,54 +254,6 @@ export default function Footer() {
                   className="w-9 h-9 rounded-lg bg-[#081522] border border-[#22e5ff]/20 hover:border-[#22e5ff] hover:text-[#22e5ff] hover:shadow-[0_0_12px_rgba(34,229,255,0.25)] flex items-center justify-center text-slate-400 transition-all hover:scale-105"
                 >
                   <Instagram className="w-4 h-4" />
-                </a>
-
-                {/* Twitter / X */}
-                <a
-                  href="https://twitter.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow Srijan on Twitter / X"
-                  className="w-9 h-9 rounded-lg bg-[#081522] border border-[#22e5ff]/20 hover:border-[#22e5ff] hover:text-[#22e5ff] hover:shadow-[0_0_12px_rgba(34,229,255,0.25)] flex items-center justify-center text-slate-400 transition-all hover:scale-105"
-                >
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-
-                {/* LinkedIn */}
-                <a
-                  href="https://linkedin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Connect on LinkedIn"
-                  className="w-9 h-9 rounded-lg bg-[#081522] border border-[#22e5ff]/20 hover:border-[#22e5ff] hover:text-[#22e5ff] hover:shadow-[0_0_12px_rgba(34,229,255,0.25)] flex items-center justify-center text-slate-400 transition-all hover:scale-105"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-
-                {/* Discord */}
-                <a
-                  href="https://discord.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Join Srijan Discord Server"
-                  className="w-9 h-9 rounded-lg bg-[#081522] border border-[#22e5ff]/20 hover:border-[#22e5ff] hover:text-[#22e5ff] hover:shadow-[0_0_12px_rgba(34,229,255,0.25)] flex items-center justify-center text-slate-400 transition-all hover:scale-105"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-                  </svg>
-                </a>
-
-                {/* GitHub */}
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View Srijan GitHub"
-                  className="w-9 h-9 rounded-lg bg-[#081522] border border-[#22e5ff]/20 hover:border-[#22e5ff] hover:text-[#22e5ff] hover:shadow-[0_0_12px_rgba(34,229,255,0.25)] flex items-center justify-center text-slate-400 transition-all hover:scale-105"
-                >
-                  <Github className="w-4 h-4" />
                 </a>
 
                 {/* Email */}

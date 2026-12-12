@@ -74,6 +74,10 @@ const eventSchema = new mongoose.Schema(
       type: String,
       default: 'To be announced',
     },
+    prizePool: {
+      type: String,
+      default: 'To be announced',
+    },
   },
   {
     timestamps: true,

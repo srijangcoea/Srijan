@@ -8,16 +8,10 @@
  * - Stores local receipt for confirmation views and syncs pending offline submissions.
  */
 
-const envApi = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL;
-const rawApiUrl = envApi || (typeof process !== 'undefined' && process.env?.VITE_API_URL) || 'https://srijan-p9wu.onrender.com';
+import { API_BASE_URL, formatApiBase } from './apiConfig.js';
+import { invalidateAdminCache } from './adminService.js';
 
-export const formatApiBase = (url) => {
-  if (!url || !url.trim()) return '/api';
-  const clean = url.trim().replace(/\/+$/, '');
-  return clean.endsWith('/api') ? clean : `${clean}/api`;
-};
-
-export const API_BASE_URL = formatApiBase(rawApiUrl);
+export { API_BASE_URL, formatApiBase };
 const LOCAL_STORAGE_KEY = 'srijan_2026_registrations_v1';
 
 /**
@@ -111,7 +105,11 @@ export async function checkDuplicateRegistration(eventCode, leaderEmail) {
  */
 export async function submitRegistration(rawData, eventConfig) {
   const eventCode = (eventConfig.code || 'GEN').toUpperCase();
-  const isTeam = (eventConfig.maxTeamSize || 1) > 1;
+  const hasExtraMembers = (eventConfig.maxTeamSize || 1) > 1 && (rawData.teamSize || 1) > 1;
+  const isTeam =
+    (eventConfig.maxTeamSize || 1) > 1 ||
+    eventConfig.registrationType === 'team' ||
+    Boolean(rawData.teamName?.trim());
 
   // 1. Pre-flight duplicate check against remote DB
   const duplicateCheck = await checkDuplicateRegistration(eventCode, rawData.leader.email);
@@ -129,7 +127,7 @@ export async function submitRegistration(rawData, eventConfig) {
     eventCode,
     eventName: eventConfig.name,
     registrationType: isTeam ? 'team' : 'individual',
-    teamName: isTeam ? rawData.teamName?.trim() : undefined,
+    teamName: rawData.teamName?.trim() || undefined,
     teamLeader: isTeam
       ? {
           name: rawData.leader.name.trim(),
@@ -152,7 +150,7 @@ export async function submitRegistration(rawData, eventConfig) {
           year: rawData.leader.year,
         }
       : undefined,
-    members: isTeam && Array.isArray(rawData.members)
+    members: hasExtraMembers && Array.isArray(rawData.members)
       ? rawData.members.map((m) => {
           const mDept = (m.department || m.branch || leaderDept).trim();
           return {
@@ -203,8 +201,8 @@ export async function submitRegistration(rawData, eventConfig) {
     eventCode: savedData.eventCode || eventCode,
     eventName: savedData.eventName || eventConfig.name,
     registrationType: isTeam ? 'team' : 'individual',
-    teamName: isTeam ? (savedData.teamName || rawData.teamName?.trim()) : undefined,
-    teamSize: isTeam ? (savedData.members?.length ? savedData.members.length + 1 : rawData.teamSize || 2) : 1,
+    teamName: savedData.teamName || rawData.teamName?.trim() || undefined,
+    teamSize: isTeam ? (savedData.members?.length ? savedData.members.length + 1 : rawData.teamSize || 1) : 1,
     leader: {
       name: rawData.leader.name.trim(),
       email: rawData.leader.email.trim().toLowerCase(),
@@ -214,7 +212,7 @@ export async function submitRegistration(rawData, eventConfig) {
       year: rawData.leader.year,
       college: defaultCollege,
     },
-    members: isTeam && Array.isArray(rawData.members)
+    members: hasExtraMembers && Array.isArray(rawData.members)
       ? rawData.members.map((m) => ({
           name: m.name.trim(),
           email: m.email.trim().toLowerCase(),
@@ -228,7 +226,8 @@ export async function submitRegistration(rawData, eventConfig) {
     status: savedData.status || 'confirmed',
   };
 
-  // 4. Save confirmed registration to client-side localStorage ledger
+  // 4. Invalidate admin cache and save confirmed registration to localStorage
+  invalidateAdminCache('registrations', 'dashboard', 'attendance', 'attendanceStats');
   try {
     const currentList = getLocalRegistrations();
     const filtered = currentList.filter(
@@ -260,14 +259,17 @@ export async function syncLocalPendingRegistrations() {
   let syncedCount = 0;
   for (const reg of unsynced) {
     try {
-      const isTeam = reg.registrationType === 'team' || (reg.members && reg.members.length > 0);
+      const isTeam =
+        reg.registrationType === 'team' ||
+        Boolean(reg.teamName?.trim()) ||
+        (reg.members && reg.members.length > 0);
       const lead = reg.leader || reg.participant || reg.teamLeader;
       if (!lead?.email || !reg.eventId) continue;
 
       const payload = {
         eventId: reg.eventId,
         registrationType: isTeam ? 'team' : 'individual',
-        teamName: isTeam ? reg.teamName : undefined,
+        teamName: reg.teamName?.trim() || undefined,
         teamLeader: isTeam
           ? {
               name: lead.name,

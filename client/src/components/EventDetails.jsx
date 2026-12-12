@@ -13,12 +13,15 @@ import {
   Zap,
   ShieldCheck,
   Clock,
-  Sparkles
+  Sparkles,
+  Lock
 } from 'lucide-react';
 import DynamicIcon from './DynamicIcon';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import toast from 'react-hot-toast';
 
 const PRIZE_MAP = {
+<<<<<<< HEAD
   'event-1': '₹1,00,000',
   'event-2': '₹30,000',
   'event-3': '₹25,000',
@@ -36,15 +39,37 @@ const TAG_MAP = {
   'event-5': 'CIVIL // STRENGTH',
   'event-6': 'ANALOG // DIGITAL',
   'event-7': 'INSTRUMENTATION // CONTROL',
+=======
+  'event-1': '₹5,000',
+  'event-2': '₹4,000',
+  'event-3': '₹3,000',
+  'event-4': '₹3,000',
+  'event-5': '₹3,000',
+  'event-6': '₹3,000',
+  'event-7': '₹3,000',
+  'event-8': '₹3,000',
+};
+
+const TAG_MAP = {
+  'event-1': 'THE HACKATHON',
+  'event-2': 'THE PROJECT EXPO',
+  'event-3': 'CAD MODELING',
+  'event-4': 'THE BRIDGE MAKING',
+  'event-5': 'THE CIRCUIT MAKING',
+  'event-6': 'THE PCB DESIGNING',
+  'event-7': 'QUIZ COMPETITION',
+  'event-8': 'REEL & AD MAKING',
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 };
 
 export default function EventDetails({ event, onOpenBrochure }) {
+  const { registrationOpen, closureMessage } = useRegistrationStatus();
   if (!event) return null;
 
   const prizeAmount =
     event.prizePool && event.prizePool !== 'To be announced'
       ? event.prizePool
-      : PRIZE_MAP[event.id] || '₹20,000+';
+      : PRIZE_MAP[event.id] || '₹3,000';
 
   const categoryTag =
     TAG_MAP[event.id] || `${event.code || 'EVENT'} // ${event.category?.toUpperCase() || 'COMPETITION'}`;
@@ -71,11 +96,11 @@ export default function EventDetails({ event, onOpenBrochure }) {
           className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#00daf3] hover:text-white transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to Competitions Catalog</span>
+          <span>Back to All Events</span>
         </Link>
         <div className="flex items-center gap-2 font-mono text-xs text-[#bac9cc]">
           <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-ping" />
-          <span>SPEC_SHEET // {event.code || 'ETAS'}_REV_02</span>
+          <span>EVENT DETAILS</span>
         </div>
       </div>
 
@@ -97,9 +122,19 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <span className="font-mono text-xs text-[#c3f5ff] bg-[#19202a] px-3 py-1 rounded border border-[#3b494c]/40 uppercase tracking-wide">
                 EVENT {event.number} // {event.category}
               </span>
-              <span className="font-mono text-xs text-[#00daf3] bg-[#00e5ff]/10 px-3 py-1 rounded border border-[#00e5ff]/30 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
-                <span>REGISTRATION OPEN</span>
+              <span
+                className={`font-mono text-xs px-3 py-1 rounded border flex items-center gap-1.5 ${
+                  registrationOpen
+                    ? 'text-[#00daf3] bg-[#00e5ff]/10 border-[#00e5ff]/30'
+                    : 'text-rose-300 bg-rose-500/10 border-rose-500/30'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    registrationOpen ? 'bg-[#00e5ff] animate-pulse' : 'bg-rose-400'
+                  }`}
+                />
+                <span>{registrationOpen ? 'REGISTRATION OPEN' : 'REGISTRATION CLOSED'}</span>
               </span>
             </div>
 
@@ -129,13 +164,24 @@ export default function EventDetails({ event, onOpenBrochure }) {
 
         {/* Action Button Strip */}
         <div className="mt-8 pt-8 border-t border-[#3b494c]/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <Link
-            to={`/register/${event.id}`}
-            className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_20px_rgba(0,229,255,0.4)] transition-all"
-          >
-            <Zap className="w-4 h-4 fill-current" />
-            <span>REGISTER NOW</span>
-          </Link>
+          {registrationOpen ? (
+            <Link
+              to={`/register/${event.id}`}
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-[#00363d] bg-[#00e5ff] hover:bg-[#00daf3] shadow-[0_0_20px_rgba(0,229,255,0.4)] transition-all"
+            >
+              <Zap className="w-4 h-4 fill-current" />
+              <span>REGISTER NOW</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-sm sm:text-base font-mono font-bold uppercase text-rose-300 bg-rose-950/60 border border-rose-500/40 cursor-not-allowed opacity-85"
+            >
+              <Lock className="w-4 h-4" />
+              <span>REGISTRATION CLOSED</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -226,11 +272,11 @@ export default function EventDetails({ event, onOpenBrochure }) {
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#00e5ff]" />
               <span className="font-mono text-xs uppercase tracking-widest text-[#00daf3]">
-                // SPECIFICATION // OVERVIEW
+                OVERVIEW
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-4">
-              Event Overview & Architecture
+              About This Event
             </h3>
             <p className="text-sm sm:text-base text-[#bac9cc] leading-relaxed whitespace-pre-line">
               {event.fullDescription || event.description}
@@ -242,7 +288,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#ffd799]" />
               <span className="font-mono text-xs uppercase tracking-widest text-[#ffd799]">
-                // PROTOCOLS // RULES_AND_REGULATIONS
+                RULES
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-6">
@@ -275,7 +321,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <div className="flex items-center gap-2 mb-4">
                 <span className="w-2 h-2 rounded-full bg-[#00e5ff]" />
                 <span className="font-mono text-xs uppercase tracking-widest text-[#00daf3]">
-                  // TIMELINE // EVENT_MILESTONES
+                  SCHEDULE
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-6">
@@ -301,31 +347,58 @@ export default function EventDetails({ event, onOpenBrochure }) {
         <div className="space-y-6">
           
           {/* Direct Registration Callout Box */}
-          <div className="p-6 rounded-xl bg-gradient-to-b from-[#151c26] to-[#19202a] border border-[#00e5ff]/30 shadow-[0_0_24px_rgba(0,229,255,0.1)]">
-            <div className="flex items-center gap-2 text-[#00daf3] font-mono text-xs font-bold uppercase mb-3">
-              <ShieldCheck className="w-4 h-4 text-[#00e5ff]" />
-              <span>Official Slot Reservation</span>
+          <div
+            className={`p-6 rounded-xl bg-gradient-to-b from-[#151c26] to-[#19202a] border ${
+              registrationOpen
+                ? 'border-[#00e5ff]/30 shadow-[0_0_24px_rgba(0,229,255,0.1)]'
+                : 'border-rose-500/35'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-2 font-mono text-xs font-bold uppercase mb-3 ${
+                registrationOpen ? 'text-[#00daf3]' : 'text-rose-400'
+              }`}
+            >
+              {registrationOpen ? (
+                <ShieldCheck className="w-4 h-4 text-[#00e5ff]" />
+              ) : (
+                <Lock className="w-4 h-4 text-rose-400" />
+              )}
+              <span>{registrationOpen ? 'Official Slot Reservation' : 'Registration Closed'}</span>
             </div>
             <h4 className="font-display font-bold text-lg text-white mb-2">
-              Secure Your Entry
+              {registrationOpen ? 'Secure Your Entry' : 'Registrations Paused'}
             </h4>
             <p className="text-xs sm:text-sm text-[#bac9cc] leading-relaxed mb-5">
-              Registrations are processed through the ETAS encrypted gateway. Instant confirmation receipt generated upon submission.
+              {registrationOpen
+                ? 'Register online to confirm your participation and get your registration ID immediately.'
+                : closureMessage}
             </p>
-            <Link
-              to={`/register/${event.id}`}
-              className="w-full py-3 px-4 rounded-lg bg-[#00e5ff] hover:bg-[#00daf3] text-[#00363d] font-mono text-xs uppercase font-bold transition-all shadow-[0_0_14px_rgba(0,229,255,0.3)] flex items-center justify-center gap-2"
-            >
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Proceed to Registration</span>
-            </Link>
+            {registrationOpen ? (
+              <Link
+                to={`/register/${event.id}`}
+                className="w-full py-3 px-4 rounded-lg bg-[#00e5ff] hover:bg-[#00daf3] text-[#00363d] font-mono text-xs uppercase font-bold transition-all shadow-[0_0_14px_rgba(0,229,255,0.3)] flex items-center justify-center gap-2"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Proceed to Registration</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full py-3 px-4 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-300 font-mono text-xs uppercase font-bold cursor-not-allowed opacity-80 flex items-center justify-center gap-2"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Registration Closed</span>
+              </button>
+            )}
           </div>
 
           {/* Coordinators */}
           {event.coordinators && event.coordinators.length > 0 && (
             <div className="p-6 rounded-xl bg-[#19202a] border border-[#3b494c]/30">
               <div className="font-mono text-xs uppercase tracking-wider text-[#00daf3] font-semibold mb-4">
-                // POINT_OF_CONTACT
+                CONTACT
               </div>
               <h4 className="font-display font-bold text-base text-white mb-4">
                 Event Coordination Team
@@ -348,7 +421,7 @@ export default function EventDetails({ event, onOpenBrochure }) {
               <span>PARTICIPANT BRIEFING</span>
             </div>
             <p className="text-xs text-[#bac9cc] leading-relaxed">
-              All registered delegates must present valid college identification during morning registration. Component kits and testing apparatus will be issued at the department helpdesk.
+              All registered participants must bring a valid college ID card on the event day. Required components or materials will be provided at the venue as per event rules.
             </p>
           </div>
 

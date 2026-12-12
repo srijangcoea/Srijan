@@ -3,6 +3,8 @@ import { Event } from '../models/Event.js';
 import { initialEvents } from '../data/seedData.js';
 import { generateRegistrationId } from '../utils/generateRegistrationId.js';
 import { checkDBConnection } from '../config/db.js';
+import { getOrCreateRegistrationSettings } from './settingsController.js';
+import { DEFAULT_CLOSURE_MESSAGE } from '../models/SiteSettings.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
@@ -11,26 +13,44 @@ const EVENT_CODE_MAP = {
   'event-1': 'HACK',
   '1': 'HACK',
   'hack': 'HACK',
+  'hackforge': 'HACK',
   'hackathon': 'HACK',
-  'event-2': 'KBC',
-  '2': 'KBC',
-  'kbc': 'KBC',
-  'event-3': 'PCB',
-  '3': 'PCB',
-  'pcb': 'PCB',
-  'event-4': 'CAD',
-  '4': 'CAD',
+  'event-2': 'EXPO',
+  '2': 'EXPO',
+  'expo': 'EXPO',
+  'techvista': 'EXPO',
+  'event-3': 'CAD',
+  '3': 'CAD',
   'cad': 'CAD',
-  'event-5': 'BRG',
-  '5': 'BRG',
+  'designx': 'CAD',
+  'event-4': 'BRG',
+  '4': 'BRG',
   'brg': 'BRG',
   'bridge': 'BRG',
-  'event-6': 'CIRCUIT',
-  '6': 'CIRCUIT',
+  'bridgecraft': 'BRG',
+  'event-5': 'CIRCUIT',
+  '5': 'CIRCUIT',
   'circuit': 'CIRCUIT',
+<<<<<<< HEAD
   'event-7': 'INSTRONIX',
   '7': 'INSTRONIX',
   'instronix': 'INSTRONIX',
+=======
+  'circuitmania': 'CIRCUIT',
+  'event-6': 'PCB',
+  '6': 'PCB',
+  'pcb': 'PCB',
+  'pcbpix': 'PCB',
+  'pcblix': 'PCB',
+  'pcbprix': 'PCB',
+  'event-7': 'KBC',
+  '7': 'KBC',
+  'kbc': 'KBC',
+  'event-8': 'ADMAD',
+  '8': 'ADMAD',
+  'admad': 'ADMAD',
+  'ad-mad': 'ADMAD',
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 };
 
 const getEventCodeFromSlug = (slug) => {
@@ -134,14 +154,20 @@ export const checkRegistrationDuplicate = async (req, res, next) => {
       : [cleanEventId, `event-${cleanEventId}`, cleanEventId.toUpperCase()];
 
     const existing = await Registration.findOne({
-      $or: [
-        { eventId: { $in: targetSlugs } },
-        { eventCode: (event?.code || cleanEventId).toUpperCase() },
-      ],
-      $or: [
-        { 'participant.email': normEmail },
-        { 'teamLeader.email': normEmail },
-        { 'members.email': normEmail },
+      $and: [
+        {
+          $or: [
+            { eventId: { $in: targetSlugs } },
+            { eventCode: (event?.code || cleanEventId).toUpperCase() },
+          ],
+        },
+        {
+          $or: [
+            { 'participant.email': normEmail },
+            { 'teamLeader.email': normEmail },
+            { 'members.email': normEmail },
+          ],
+        },
       ],
     }).lean();
 
@@ -175,6 +201,16 @@ export const createRegistration = async (req, res, next) => {
       });
     }
 
+    // Block API submissions when global registration is closed
+    const regSettings = await getOrCreateRegistrationSettings();
+    if (regSettings && regSettings.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        registrationClosed: true,
+        message: regSettings.closureMessage || DEFAULT_CLOSURE_MESSAGE,
+      });
+    }
+
     const {
       eventId,
       registrationType,
@@ -189,15 +225,13 @@ export const createRegistration = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Event ID is required.' });
     }
 
-    // Find Event definition (DB or fallback seed)
+    // Find Event definition (prefer exact slug match before code fallback)
     const cleanEventId = String(eventId).trim().toLowerCase();
-    let event = await Event.findOne({
-      $or: [
-        { slug: cleanEventId },
-        { slug: `event-${cleanEventId}` },
-        { code: cleanEventId.toUpperCase() },
-      ],
-    }).lean();
+    let event =
+      (await Event.findOne({
+        $or: [{ slug: cleanEventId }, { slug: `event-${cleanEventId}` }],
+      }).lean()) ||
+      (await Event.findOne({ code: cleanEventId.toUpperCase() }).lean());
 
     if (!event) {
       event = initialEvents.find(
@@ -212,7 +246,25 @@ export const createRegistration = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
 
-    const isTeam = event.registrationType === 'team' || registrationType === 'team';
+    if (event.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        registrationClosed: true,
+        message: `Registrations for ${event.name} are currently closed.`,
+      });
+    }
+
+    if (!teamName?.trim()) {
+      return res.status(400).json({ success: false, message: 'Team Name is required.' });
+    }
+
+    const teamMembersList = Array.isArray(members) ? members : [];
+    const effectiveLeader = teamLeader || participant;
+    const isTeam =
+      event.registrationType === 'team' ||
+      registrationType === 'team' ||
+      teamMembersList.length > 0 ||
+      Boolean(teamName?.trim());
     const eventCode = (event.code || getEventCodeFromSlug(event.slug)).toUpperCase();
     const eventMatchQuery = {
       $or: [
@@ -223,17 +275,17 @@ export const createRegistration = async (req, res, next) => {
     };
 
     if (isTeam) {
-      // Validate Team
+      // Validate Team (solo participants on team-capable events default to Team Leader with members = [])
       if (!teamName?.trim()) {
         return res.status(400).json({ success: false, message: 'Team Name is required.' });
       }
 
-      validatePerson(teamLeader, 'Team Leader');
+      validatePerson(effectiveLeader, 'Team Leader');
 
-      const teamMembers = Array.isArray(members) ? members : [];
+      const teamMembers = teamMembersList;
       const totalSize = teamMembers.length + 1;
-      const minSize = event.minTeamSize || 2;
-      const maxSize = event.maxTeamSize || 4;
+      const minSize = event.minTeamSize ?? 1;
+      const maxSize = event.maxTeamSize ?? 4;
 
       if (totalSize < minSize || totalSize > maxSize) {
         return res.status(400).json({
@@ -246,7 +298,7 @@ export const createRegistration = async (req, res, next) => {
 
       // Check unique emails in team
       const allEmails = [
-        teamLeader.email.trim().toLowerCase(),
+        effectiveLeader.email.trim().toLowerCase(),
         ...teamMembers.map((m) => m.email.trim().toLowerCase()),
       ];
       if (new Set(allEmails).size !== allEmails.length) {
@@ -258,7 +310,7 @@ export const createRegistration = async (req, res, next) => {
 
       // Check unique phones in team
       const allPhones = [
-        teamLeader.phone,
+        effectiveLeader.phone,
         ...teamMembers.map((m) => m.phone),
       ];
       if (new Set(allPhones).size !== allPhones.length) {
@@ -270,11 +322,15 @@ export const createRegistration = async (req, res, next) => {
 
       // Check duplicate in DB for this competition
       const existing = await Registration.findOne({
-        ...eventMatchQuery,
-        $or: [
-          { 'teamLeader.email': { $in: allEmails } },
-          { 'members.email': { $in: allEmails } },
-          { 'participant.email': { $in: allEmails } },
+        $and: [
+          eventMatchQuery,
+          {
+            $or: [
+              { 'teamLeader.email': { $in: allEmails } },
+              { 'members.email': { $in: allEmails } },
+              { 'participant.email': { $in: allEmails } },
+            ],
+          },
         ],
       }).lean();
 
@@ -295,12 +351,12 @@ export const createRegistration = async (req, res, next) => {
         registrationType: 'team',
         teamName: teamName.trim(),
         teamLeader: {
-          name: teamLeader.name.trim(),
-          email: teamLeader.email.trim().toLowerCase(),
-          phone: teamLeader.phone,
-          college: teamLeader.college.trim(),
-          branch: teamLeader.branch.trim(),
-          year: teamLeader.year.trim(),
+          name: effectiveLeader.name.trim(),
+          email: effectiveLeader.email.trim().toLowerCase(),
+          phone: effectiveLeader.phone,
+          college: effectiveLeader.college.trim(),
+          branch: effectiveLeader.branch.trim(),
+          year: effectiveLeader.year.trim(),
         },
         members: teamMembers.map((m) => ({
           name: m.name.trim(),
@@ -327,11 +383,15 @@ export const createRegistration = async (req, res, next) => {
       const email = personData.email.trim().toLowerCase();
 
       const existing = await Registration.findOne({
-        ...eventMatchQuery,
-        $or: [
-          { 'participant.email': email },
-          { 'teamLeader.email': email },
-          { 'members.email': email },
+        $and: [
+          eventMatchQuery,
+          {
+            $or: [
+              { 'participant.email': email },
+              { 'teamLeader.email': email },
+              { 'members.email': email },
+            ],
+          },
         ],
       }).lean();
 
@@ -350,6 +410,7 @@ export const createRegistration = async (req, res, next) => {
         eventCode,
         eventName: event.name,
         registrationType: 'individual',
+        teamName: teamName.trim(),
         participant: {
           name: personData.name.trim(),
           email,

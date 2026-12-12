@@ -2,76 +2,74 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Trophy,
-  Users,
   Zap,
   Terminal,
-  Brain,
+  Lightbulb,
   Cpu,
   Box,
   Layers,
+<<<<<<< HEAD
   Gauge,
   ChevronRight
+=======
+  HelpCircle,
+  Megaphone,
+  ChevronRight,
+  Lock
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 } from 'lucide-react';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
 const EVENT_CONFIGS = {
   'event-1': {
-    tag: 'SOFTWARE // 24H HACK',
+    tag: 'THE HACKATHON',
     number: '01',
     icon: Terminal,
     iconColor: '#22e5ff',
-    prize: '₹1,00,000',
-    prizeSubtitle: 'GRAND BOUNTY',
+    prize: '₹5,000',
+    prizeSubtitle: 'PRIZE POOL',
     team: '2–4 Members',
-    chips: ['24H Code Sprint', 'National Bounties', 'Live Mentorship']
+    chips: ['Hackathon', 'Team 2–4', 'Prototype']
   },
   'event-2': {
-    tag: 'RAPID FIRE // STAGE',
+    tag: 'THE PROJECT EXPO',
     number: '02',
-    icon: Brain,
-    iconColor: '#ffd799',
-    prize: '₹30,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '2 Members',
-    chips: ['Buzzer Round', 'Tech & Logic', 'Live Arena']
+    icon: Lightbulb,
+    iconColor: '#38bdf8',
+    prize: '₹4,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '2–4 Members',
+    chips: ['Project Expo', 'Live Demo', 'Team 2–4']
   },
   'event-3': {
-    tag: 'HARDWARE // FAB LAB',
+    tag: 'CAD MODELING',
     number: '03',
-    icon: Cpu,
+    icon: Box,
     iconColor: '#00daf3',
-    prize: '₹25,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '1–2 Members',
-    chips: ['EDA Schematics', 'Trace Routing', 'Fabrication']
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members / Solo',
+    chips: ['2D / 3D CAD', 'Design', 'Team 1–2']
   },
   'event-4': {
-    tag: '3D DESIGN // CAD',
+    tag: 'THE BRIDGE MAKING',
     number: '04',
-    icon: Box,
-    iconColor: '#38bdf8',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: 'Solo Event',
-    chips: ['Parametric CAD', 'Precision Specs', '3D Render']
-  },
-  'event-5': {
-    tag: 'CIVIL // LOAD MATRIX',
-    number: '05',
     icon: Layers,
     iconColor: '#ffd799',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
-    team: '2–3 Members',
-    chips: ['Load Testing', 'Truss Design', 'Material Ratio']
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '2–4 Members',
+    chips: ['Load Testing', 'Bridge Design', 'Team 2–4']
   },
-  'event-6': {
-    tag: 'ANALOG & DIGI // LAB',
-    number: '06',
+  'event-5': {
+    tag: 'THE CIRCUIT MAKING',
+    number: '05',
     icon: Zap,
     iconColor: '#22e5ff',
-    prize: '₹20,000',
-    prizeSubtitle: 'CASH REWARDS',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
     team: '1–2 Members',
+<<<<<<< HEAD
     chips: ['Breadboard Test', 'Signal Tuning', 'Component Kit']
   },
   'event-7': {
@@ -83,6 +81,39 @@ const EVENT_CONFIGS = {
     prizeSubtitle: 'CASH REWARDS',
     team: 'Individual',
     chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']
+=======
+    chips: ['Circuit Build', 'Testing', 'Team 1–2']
+  },
+  'event-6': {
+    tag: 'THE PCB DESIGNING',
+    number: '06',
+    icon: Cpu,
+    iconColor: '#00daf3',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members',
+    chips: ['PCB Layout', 'Routing', 'Team 1–2']
+  },
+  'event-7': {
+    tag: 'QUIZ COMPETITION',
+    number: '07',
+    icon: HelpCircle,
+    iconColor: '#ffd799',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '1–2 Members',
+    chips: ['Multiple Rounds', 'Quiz', 'Team 1–2']
+  },
+  'event-8': {
+    tag: 'REEL & AD MAKING',
+    number: '08',
+    icon: Megaphone,
+    iconColor: '#f59e0b',
+    prize: '₹3,000',
+    prizeSubtitle: 'PRIZE POOL',
+    team: '2–4 Members',
+    chips: ['Reel Making', 'Ad Creation', 'Team 2–4']
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
   }
 };
 
@@ -91,6 +122,7 @@ const EVENT_CONFIGS = {
  * Precision-scaled to fit within 2-column mobile layouts and 3-column desktop layouts.
  */
 export default function EventCard({ event }) {
+  const { registrationOpen } = useRegistrationStatus();
   if (!event) return null;
 
   const config = EVENT_CONFIGS[event.id] || {
@@ -98,7 +130,7 @@ export default function EventCard({ event }) {
     number: event.number || '00',
     icon: Terminal,
     iconColor: '#22e5ff',
-    prize: event.prizePool && event.prizePool !== 'To be announced' ? event.prizePool : '₹20,000',
+    prize: event.prizePool && event.prizePool !== 'To be announced' ? event.prizePool : '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: event.teamSize || (event.registrationType === 'team' ? 'Team Event' : 'Solo Event'),
     chips: ['Official Trophy', 'Certificate', 'Networking']
@@ -141,8 +173,14 @@ export default function EventCard({ event }) {
               </span>
               <div className="flex items-center gap-1 mt-0.5">
                 <span className="relative flex h-1.5 w-1.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22e5ff] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#22e5ff]" />
+                  {registrationOpen && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22e5ff] opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-1.5 w-1.5 ${
+                      registrationOpen ? 'bg-[#22e5ff]' : 'bg-rose-400'
+                    }`}
+                  />
                 </span>
                 <span className="font-mono text-[8px] sm:text-[10px] text-slate-300 tracking-wide font-medium truncate">
                   {config.team}
@@ -221,14 +259,25 @@ export default function EventCard({ event }) {
             <ChevronRight className="w-3 h-3 hidden sm:inline" />
           </Link>
 
-          <Link
-            to={`/register/${event.id}`}
-            className="group/btn py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_15px_rgba(34,229,255,0.45)] hover:shadow-[0_0_25px_rgba(34,229,255,0.75)] flex items-center justify-center gap-1 transition-all active:scale-95 text-center tracking-wider overflow-hidden relative truncate"
-          >
-            <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[180%] -skew-x-[24deg] bg-white/40 transition-transform duration-700 group-hover/btn:translate-x-[450%]" />
-            <Zap className="w-3 h-3 fill-current shrink-0" />
-            <span className="truncate">Register</span>
-          </Link>
+          {registrationOpen ? (
+            <Link
+              to={`/register/${event.id}`}
+              className="group/btn py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] shadow-[0_0_15px_rgba(34,229,255,0.45)] hover:shadow-[0_0_25px_rgba(34,229,255,0.75)] flex items-center justify-center gap-1 transition-all active:scale-95 text-center tracking-wider overflow-hidden relative truncate"
+            >
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[180%] -skew-x-[24deg] bg-white/40 transition-transform duration-700 group-hover/btn:translate-x-[450%]" />
+              <Zap className="w-3 h-3 fill-current shrink-0" />
+              <span className="truncate">Register</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="py-1.5 sm:py-2 px-1 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs uppercase font-bold text-rose-300 bg-rose-950/60 border border-rose-500/35 flex items-center justify-center gap-1 cursor-not-allowed opacity-80 text-center tracking-wider truncate"
+            >
+              <Lock className="w-3 h-3 shrink-0" />
+              <span className="truncate">Closed</span>
+            </button>
+          )}
         </div>
 
       </div>

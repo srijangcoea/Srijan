@@ -3,7 +3,49 @@ import { initialEvents } from '../data/seedData.js';
 import { checkDBConnection } from '../config/db.js';
 
 /**
- * Get all events (auto-seeds if database is empty)
+ * Syncs MongoDB events collection with the 8 current Srijan 2026 events
+ * while preserving any admin-customized date, venue, or registrationOpen flags.
+ */
+export const syncEventsWithSeed = async () => {
+  if (!checkDBConnection()) return;
+  try {
+    await Promise.all(
+      initialEvents.map((evt) =>
+        Event.findOneAndUpdate(
+          { slug: evt.slug },
+          {
+            $set: {
+              name: evt.name,
+              code: evt.code,
+              category: evt.category,
+              tagline: evt.tagline,
+              description: evt.description,
+              fullDescription: evt.fullDescription,
+              registrationType: evt.registrationType,
+              minTeamSize: evt.minTeamSize,
+              maxTeamSize: evt.maxTeamSize,
+              brochure: evt.brochure,
+              icon: evt.icon,
+              prizePool: evt.prizePool,
+            },
+            $setOnInsert: {
+              registrationOpen: evt.registrationOpen ?? true,
+              date: evt.date || 'To be announced',
+              venue: evt.venue || 'To be announced',
+            },
+          },
+          { upsert: true, new: true }
+        )
+      )
+    );
+    console.log('🌱 [MongoDB] Synced 8 Srijan 2026 events in database.');
+  } catch (err) {
+    console.warn('⚠️ [MongoDB] Event sync warning:', err.message);
+  }
+};
+
+/**
+ * Get all events (auto-seeds/syncs if database is empty or outdated)
  */
 export const getEvents = async (req, res, next) => {
   try {
@@ -16,8 +58,12 @@ export const getEvents = async (req, res, next) => {
       });
     }
 
-    let events = await Event.find().sort({ slug: 1 }).lean();
+    const canonicalSlugs = initialEvents.map((e) => e.slug);
+    let events = await Event.find({ slug: { $in: canonicalSlugs } })
+      .sort({ slug: 1 })
+      .lean();
 
+<<<<<<< HEAD
     if (!events || events.length === 0) {
       await Event.insertMany(initialEvents);
       events = await Event.find().sort({ slug: 1 }).lean();
@@ -30,6 +76,13 @@ export const getEvents = async (req, res, next) => {
         events = await Event.find().sort({ slug: 1 }).lean();
         console.log(`🌱 [MongoDB] Synced ${missingEvents.length} new event(s) into database.`);
       }
+=======
+    if (!events || events.length < initialEvents.length) {
+      await syncEventsWithSeed();
+      events = await Event.find({ slug: { $in: canonicalSlugs } })
+        .sort({ slug: 1 })
+        .lean();
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
     }
 
     res.status(200).json({

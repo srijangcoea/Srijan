@@ -71,11 +71,13 @@ export default function DetailDrawer({ registration, onClose }) {
           </div>
 
           {/* Team info */}
-          {isTeam && (
+          {(isTeam || reg.teamName) && (
             <div className="bg-white/[0.03] rounded-lg p-3 border border-white/[0.05]">
               <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider">Team</p>
-              <p className="text-white font-medium mt-1">{reg.teamName}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{members.length + 1} members</p>
+              <p className="text-white font-medium mt-1">{reg.teamName || '—'}</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {members.length > 0 ? `${members.length + 1} members` : '1 member (Solo)'}
+              </p>
             </div>
           )}
 

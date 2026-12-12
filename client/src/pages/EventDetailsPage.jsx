@@ -6,6 +6,7 @@ import BrochureModal from '../components/BrochureModal';
 import { ArrowLeft, Sparkles, ArrowRight } from 'lucide-react';
 
 const TAG_MAP = {
+<<<<<<< HEAD
   'event-1': 'CODE // 24HR',
   'event-2': 'QUIZ // STAGE',
   'event-3': 'HARDWARE // LAB',
@@ -13,6 +14,16 @@ const TAG_MAP = {
   'event-5': 'CIVIL // STRENGTH',
   'event-6': 'ANALOG // DIGITAL',
   'event-7': 'INSTRUMENTATION // CONTROL',
+=======
+  'event-1': 'THE HACKATHON',
+  'event-2': 'THE PROJECT EXPO',
+  'event-3': 'CAD MODELING',
+  'event-4': 'THE BRIDGE MAKING',
+  'event-5': 'THE CIRCUIT MAKING',
+  'event-6': 'THE PCB DESIGNING',
+  'event-7': 'QUIZ COMPETITION',
+  'event-8': 'REEL & AD MAKING',
+>>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 };
 
 export default function EventDetailsPage() {
@@ -59,10 +70,10 @@ export default function EventDetailsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-[#00daf3] font-semibold">
-              // DISCOVER_MORE // EXPLORE_ARENA
+              MORE EVENTS
             </span>
             <h3 className="text-2xl font-display font-bold text-white mt-1">
-              Explore Other Srijan Competitions
+              Explore Other Srijan Events
             </h3>
           </div>
           <Link
