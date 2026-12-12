@@ -158,12 +158,12 @@ export const events = [
       "A project exhibition where individuals and teams present working hardware or software models that solve practical engineering challenges.",
 
     fullDescription:
-      "TechVista is Srijan's Project Expo providing students with a stage to demonstrate their working prototypes, research models, and innovative engineering projects. Participants can compete individually or in teams of up to 4 members, presenting their design, functionality, and real-world utility to a panel of judges and visitors.",
+      "TECHVISTA is Srijan's Project Exhibition providing a platform for innovative minds to showcase their technical skills, creativity, and problem-solving abilities. Participants present their working models, prototypes, and innovative projects, transforming ideas into practical solutions.\n\nProject Domains / Themes: Projects from all engineering branches are welcome! Hardware, software, or hybrid prototypes — ₹0 Registration Fee & Certificates for all participants.",
 
     icon: "Lightbulb",
 
     brochure: "/brochures/event-2.pdf",
-    brochureAvailable: false,
+    brochureAvailable: true,
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
@@ -173,14 +173,16 @@ export const events = [
     prizePool: "₹3,000",
 
     rules: [
-      "Participants must complete registration within the specified registration period.",
-      "Participation is open to individuals or teams of 1 to 4 members.",
-      "Projects can be hardware, software, or hybrid engineering prototypes.",
-      "Teams must bring their own project setup, laptops, components, and extension cords if required.",
-      "Each team will be allotted time to demonstrate and explain their project to the judges.",
-      "Evaluation will be based on innovation, working prototype, practical applicability, technical depth, and presentation.",
-      "Participants must follow all campus and lab safety instructions.",
-      "The decision of the judging panel will be final."
+      "Team size: Minimum 1 and maximum 4 members (Individual as well as team participation is allowed).",
+      "Students from all departments are eligible to participate.",
+      "Participants must present their own project, prototype, or working model.",
+      "Both hardware and software-based projects are welcome.",
+      "Each team must explain the working principle, objectives, and applications of their project.",
+      "Participants must bring their own required components, laptops, and accessories.",
+      "Any power supply or special equipment requirements must be communicated to the organizers in advance.",
+      "Plagiarism and misrepresentation of projects are strictly prohibited.",
+      "Participants must maintain discipline and follow the instructions of the event coordinators.",
+      "Evaluation Criteria: Innovation & Originality, Technical Complexity, Working Demonstration, Practical Applications, Presentation Skills, and Problem-Solving Approach."
     ],
 
     schedule: [
