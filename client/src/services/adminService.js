@@ -370,23 +370,101 @@ export const updateAdminEvent = async (id, data) => {
 };
 
 // ─── Registration Control Settings ──────────────────────────────────────────
+let settingsApiSupported = true;
+const CLOSURE_MSG_STORAGE_KEY = 'srijan_closure_msg';
+
+const getFallbackClosureMsg = () => {
+  try {
+    return (
+      localStorage.getItem(CLOSURE_MSG_STORAGE_KEY) ||
+      'Registrations are temporarily closed. Please check back later.'
+    );
+  } catch {
+    return 'Registrations are temporarily closed. Please check back later.';
+  }
+};
+
 export const getRegistrationSettings = async () => {
-  const res = await fetch(`${API_BASE}/settings/registration?_t=${Date.now()}`, {
-    cache: 'no-store',
-    headers: { 'Cache-Control': 'no-cache' },
-  });
-  return handleResponse(res);
+  if (settingsApiSupported) {
+    const res = await fetch(`${API_BASE}/settings/registration?_t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
+    if (res.status !== 404) {
+      return handleResponse(res);
+    }
+    settingsApiSupported = false;
+  }
+
+  // Fallback for backends without /api/settings/registration: derive from /api/events
+  const eventsRes = await getAdminEvents({ force: true });
+  const list = Array.isArray(eventsRes?.data) ? eventsRes.data : [];
+  const anyOpen = list.length > 0 ? list.some((ev) => ev.registrationOpen !== false) : true;
+  return {
+    success: true,
+    data: {
+      registrationOpen: anyOpen,
+      closureMessage: getFallbackClosureMsg(),
+      updatedBy: null,
+      updatedAt: new Date().toISOString(),
+    },
+  };
 };
 
 export const updateRegistrationSettings = async (payload) => {
-  const res = await fetch(`${API_BASE}/admin/settings/registration`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(payload),
-  });
-  const data = await handleResponse(res);
+  if (settingsApiSupported) {
+    const res = await fetch(`${API_BASE}/admin/settings/registration`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (res.status !== 404) {
+      const data = await handleResponse(res);
+      invalidateAdminCache('dashboard', 'events');
+      return data;
+    }
+    settingsApiSupported = false;
+  }
+
+  // Fallback for backends without /api/admin/settings/registration: toggle all events via /api/events/:id
+  if (typeof payload.closureMessage === 'string') {
+    try {
+      localStorage.setItem(
+        CLOSURE_MSG_STORAGE_KEY,
+        payload.closureMessage.trim() || 'Registrations are temporarily closed. Please check back later.'
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  let nextOpen = true;
+  if (typeof payload.registrationOpen === 'boolean') {
+    nextOpen = payload.registrationOpen;
+    const eventsRes = await getAdminEvents({ force: true });
+    const list = Array.isArray(eventsRes?.data) ? eventsRes.data : [];
+    await Promise.all(
+      list.map((ev) =>
+        updateAdminEvent(ev._id || ev.slug || ev.id || ev.code, {
+          registrationOpen: nextOpen,
+        })
+      )
+    );
+  } else {
+    const current = await getRegistrationSettings();
+    nextOpen = current?.data?.registrationOpen !== false;
+  }
+
   invalidateAdminCache('dashboard', 'events');
-  return data;
+  return {
+    success: true,
+    data: {
+      registrationOpen: nextOpen,
+      closureMessage: payload.closureMessage || getFallbackClosureMsg(),
+      updatedBy: 'Admin',
+      updatedAt: new Date().toISOString(),
+    },
+  };
 };
 
 // ─── Pre-warm all core admin datasets in parallel ───────────────────────────

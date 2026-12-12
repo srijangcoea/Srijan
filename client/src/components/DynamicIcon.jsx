@@ -18,14 +18,11 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
-<<<<<<< HEAD
-  Gauge
-=======
+  Gauge,
   Zap,
   HelpCircle,
   Box,
   Megaphone
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 } from 'lucide-react';
 
 const iconMap = {
@@ -47,14 +44,11 @@ const iconMap = {
   CheckCircle2,
   Clock,
   ArrowRight,
-<<<<<<< HEAD
-  Gauge
-=======
+  Gauge,
   Zap,
   HelpCircle,
   Box,
   Megaphone
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 };
 
 export default function DynamicIcon({ name, className = "w-5 h-5", ...props }) {

@@ -15,9 +15,11 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { getAdminEvents, updateAdminEvent, getCachedData } from '../../services/adminService';
+import { useRegistrationStatus } from '../../contexts/RegistrationStatusContext';
 import { notify } from '../../utils/toast';
 
 export default function EventManagementPage() {
+  const { setEventStatusLocal, refreshRegistrationStatus } = useRegistrationStatus();
   const cachedEvents = getCachedData('events')?.data;
   const [eventsList, setEventsList] = useState(Array.isArray(cachedEvents) ? cachedEvents : []);
   const [loading, setLoading] = useState(!Array.isArray(cachedEvents));
@@ -56,6 +58,8 @@ export default function EventManagementPage() {
             : e
         )
       );
+      setEventStatusLocal(event, newStatus);
+      refreshRegistrationStatus();
       notify.success(
         'Registration Status Updated',
         `${event.name} registrations are now ${newStatus ? 'OPEN' : 'CLOSED'}`
@@ -79,6 +83,8 @@ export default function EventManagementPage() {
             : ev
         )
       );
+      setEventStatusLocal(editingEvent, editingEvent.registrationOpen !== false);
+      refreshRegistrationStatus();
       setSaveSuccess(`Successfully updated configuration for "${editingEvent.name}"`);
       notify.success(
         'Event Configuration Saved',
@@ -101,11 +107,7 @@ export default function EventManagementPage() {
           <h1 className="font-display text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             Event Management
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
-<<<<<<< HEAD
-              {eventsList.length || 7} CORE COMPETITIONS
-=======
-              8 COMPETITIONS
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+              {eventsList.length || 9} COMPETITIONS
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">

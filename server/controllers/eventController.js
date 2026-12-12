@@ -63,26 +63,11 @@ export const getEvents = async (req, res, next) => {
       .sort({ slug: 1 })
       .lean();
 
-<<<<<<< HEAD
-    if (!events || events.length === 0) {
-      await Event.insertMany(initialEvents);
-      events = await Event.find().sort({ slug: 1 }).lean();
-      console.log('🌱 [MongoDB] Auto-seeded initial Srijan events into database.');
-    } else {
-      const existingSlugs = new Set(events.map((e) => e.slug));
-      const missingEvents = initialEvents.filter((e) => !existingSlugs.has(e.slug));
-      if (missingEvents.length > 0) {
-        await Event.insertMany(missingEvents);
-        events = await Event.find().sort({ slug: 1 }).lean();
-        console.log(`🌱 [MongoDB] Synced ${missingEvents.length} new event(s) into database.`);
-      }
-=======
     if (!events || events.length < initialEvents.length) {
       await syncEventsWithSeed();
       events = await Event.find({ slug: { $in: canonicalSlugs } })
         .sort({ slug: 1 })
         .lean();
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
     }
 
     res.status(200).json({

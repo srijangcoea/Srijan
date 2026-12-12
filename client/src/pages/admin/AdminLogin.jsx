@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notify } from '../../utils/toast';
-import sMarkImg from '../../assets/srijan-s-mark.png';
+import goldenLogo from '../../assets/srijan-golden-logo-transparent.png';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -45,12 +45,13 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-md z-10">
         {/* Logo & Title */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl border border-amber-500/40 bg-space-900/90 p-1.5 mb-4 shadow-[0_0_25px_-4px_rgba(245,158,11,0.35)]">
-            <img src={sMarkImg} alt="Srijan 2026" className="w-full h-full object-contain" />
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-wider">
-            <span className="text-white">SRIJAN </span>
-            <span className="text-gold-metallic">ADMIN</span>
+          <img
+            src={goldenLogo}
+            alt="Srijan 2026"
+            className="h-14 w-auto mx-auto object-contain mb-3 drop-shadow-[0_0_18px_rgba(245,158,11,0.35)]"
+          />
+          <h1 className="font-display text-xl font-bold tracking-wider">
+            <span className="text-gold-metallic">ADMIN CONSOLE</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">Admin Panel Login</p>
         </div>

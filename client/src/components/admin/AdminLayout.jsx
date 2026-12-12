@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { notify } from '../../utils/toast';
 import { prefetchAdminData, invalidateAdminCache } from '../../services/adminService';
 import sMarkImg from '../../assets/srijan-s-mark.png';
+import goldenLogo from '../../assets/srijan-golden-logo-transparent.png';
 
 const navItems = [
   { path: '/admin/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
@@ -103,15 +104,17 @@ export default function AdminLayout() {
         } transition-all duration-200 h-full`}
       >
         {/* Brand Logo Area */}
-        <div className="p-4 border-b border-white/[0.07] flex items-center justify-between h-14">
-          <Link to="/admin/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg overflow-hidden border border-amber-500/40 bg-space-950 p-0.5 shrink-0 shadow-[0_0_12px_-2px_rgba(245,158,11,0.35)]">
-              <img src={sMarkImg} alt="Srijan 2026" className="w-full h-full object-contain" />
-            </div>
-            {(sidebarOpen || mobile) && (
-              <div className="truncate">
-                <span className="font-display text-sm font-bold text-white tracking-wider">SRIJAN</span>
-                <span className="text-[10px] text-gold-metallic ml-1.5 font-mono font-bold">2026 ADMIN</span>
+        <div className="px-4 py-2.5 border-b border-white/[0.07] flex items-center justify-between h-16">
+          <Link to="/admin/dashboard" className="flex items-center min-w-0">
+            {sidebarOpen || mobile ? (
+              <img
+                src={goldenLogo}
+                alt="Srijan 2026"
+                className="h-10 w-auto max-w-[175px] object-contain shrink-0 drop-shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-lg overflow-hidden border border-amber-500/40 bg-space-950 p-0.5 shrink-0 shadow-[0_0_12px_-2px_rgba(245,158,11,0.35)]">
+                <img src={sMarkImg} alt="Srijan 2026" className="w-full h-full object-contain" />
               </div>
             )}
           </Link>
@@ -216,17 +219,17 @@ export default function AdminLayout() {
           <div className="flex items-center gap-2.5 min-w-0">
             {/* Mobile Brand Emblem + Page Title */}
             <Link to="/admin/dashboard" className="lg:hidden flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl overflow-hidden border border-amber-500/40 bg-space-950 p-0.5 shrink-0 shadow-[0_0_14px_-2px_rgba(245,158,11,0.45)]">
-                <img src={sMarkImg} alt="Srijan 2026" className="w-full h-full object-contain" />
-              </div>
-              <div className="min-w-0 leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-sm font-bold text-white tracking-wide truncate">
-                    {currentNav?.label || 'Admin'}
-                  </span>
-                </div>
+              <img
+                src={goldenLogo}
+                alt="Srijan 2026"
+                className="h-8 w-auto max-w-[115px] object-contain shrink-0 drop-shadow-[0_0_10px_rgba(245,158,11,0.3)]"
+              />
+              <div className="min-w-0 leading-tight border-l border-white/10 pl-2">
+                <span className="block font-display text-xs font-bold text-white tracking-wide truncate">
+                  {currentNav?.label || 'Admin'}
+                </span>
                 <span className="block text-[9px] font-mono font-bold tracking-widest text-gold-metallic uppercase">
-                  SRIJAN 2026 CONSOLE
+                  CONSOLE
                 </span>
               </div>
             </Link>

@@ -160,7 +160,7 @@ export const initialEvents = [
     venue: 'To be announced',
   },
   {
-    slug: 'event-7',
+    slug: 'event-9',
     name: 'INSTRONIX',
     code: 'INSTRONIX',
     category: 'Instrumentation & Automation',
@@ -173,7 +173,7 @@ export const initialEvents = [
     minTeamSize: 1,
     maxTeamSize: 1,
     registrationOpen: true,
-    brochure: '/brochures/event-7.pdf',
+    brochure: '/brochures/event-9.pdf',
     icon: 'Gauge',
     date: 'To be announced',
     venue: 'To be announced',

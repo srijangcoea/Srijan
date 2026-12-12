@@ -13,9 +13,11 @@ import {
   Copy,
   Check,
   RotateCcw,
-  Info
+  Info,
+  Lock
 } from 'lucide-react';
 import { useRegistration } from '../hooks/useRegistration';
+import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import MemberFields from './MemberFields';
 import { notify } from '../utils/toast';
 
@@ -62,6 +64,8 @@ export default function RegistrationForm({ eventsList = [] }) {
   } = useRegistration(eventsList);
 
   const [copied, setCopied] = React.useState(false);
+  const { isEventRegistrationOpen } = useRegistrationStatus();
+  const isSelectedEventOpen = isEventRegistrationOpen(selectedEvent);
 
   const currentLeaderYear = watch('leader.year');
   const isGroupSubmission = isTeamEvent && teamSize > 1;
@@ -616,13 +620,32 @@ export default function RegistrationForm({ eventsList = [] }) {
           {/* ================================================================== */}
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
+            {!isSelectedEventOpen && (
+              <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-mono font-bold uppercase text-rose-300 block mb-0.5">
+                    Event Registration Closed
+                  </span>
+                  <span>
+                    Registrations for {selectedEvent?.name || 'this event'} are currently paused. Please choose another event.
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* PRIMARY SUBMIT BUTTON */}
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3.5 px-4 rounded-xl font-mono font-bold text-xs sm:text-sm text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] disabled:bg-slate-700 disabled:text-slate-400 shadow-[0_0_24px_rgba(34,229,255,0.6)] transition-all flex items-center justify-center gap-2 group tracking-wider"
+              disabled={isSubmitting || !isSelectedEventOpen}
+              className="w-full py-3.5 px-4 rounded-xl font-mono font-bold text-xs sm:text-sm text-[#00131c] bg-[#22e5ff] hover:bg-[#52eeff] disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed shadow-[0_0_24px_rgba(34,229,255,0.6)] disabled:shadow-none transition-all flex items-center justify-center gap-2 group tracking-wider"
             >
-              {isSubmitting ? (
+              {!isSelectedEventOpen ? (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Registration Closed</span>
+                </>
+              ) : isSubmitting ? (
                 <>
                   <span className="w-4 h-4 border-2 border-[#00131c]/30 border-t-[#00131c] rounded-full animate-spin" />
                   <span>SUBMITTING...</span>

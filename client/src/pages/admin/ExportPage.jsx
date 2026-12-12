@@ -17,15 +17,6 @@ import { generatePdf } from '../../utils/pdfExport';
 
 const EVENTS = [
   { code: 'ALL', name: 'All Events (Combined)' },
-<<<<<<< HEAD
-  { code: 'HACK', name: 'Hackathon' },
-  { code: 'KBC', name: 'KBC Quiz' },
-  { code: 'PCB', name: 'PCB Designing' },
-  { code: 'CAD', name: 'CAD Modeling' },
-  { code: 'BRG', name: 'Bridge Making' },
-  { code: 'CIRCUIT', name: 'Circuit Making' },
-  { code: 'INSTRONIX', name: 'INSTRONIX' },
-=======
   { code: 'HACK', name: 'HACKFORGE (Hackathon)' },
   { code: 'EXPO', name: 'TechVista (Project Expo)' },
   { code: 'CAD', name: 'DesignX (CAD Modeling)' },
@@ -34,8 +25,38 @@ const EVENTS = [
   { code: 'PCB', name: 'PCB RIX (PCB Designing)' },
   { code: 'KBC', name: 'KBC' },
   { code: 'ADMAD', name: 'AD-Mad' },
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+  { code: 'INSTRONIX', name: 'INSTRONIX' },
 ];
+
+const EVENT_ID_BY_CODE = {
+  HACK: 'event-1',
+  EXPO: 'event-2',
+  CAD: 'event-3',
+  BRG: 'event-4',
+  CIRCUIT: 'event-5',
+  PCB: 'event-6',
+  KBC: 'event-7',
+  ADMAD: 'event-8',
+  INSTRONIX: 'event-9',
+};
+
+const matchesEvent = (record, selectedEvent) => {
+  if (!selectedEvent || selectedEvent === 'ALL') return true;
+  const targetSlug = EVENT_ID_BY_CODE[selectedEvent];
+  const eventId = String(record.eventId || '').trim().toLowerCase();
+  const eventCode = String(record.eventCode || record.event_code || '').trim().toUpperCase();
+  const eventName = String(record.eventName || '').trim().toUpperCase();
+  const regId = String(record.registrationId || record.registration_id || '').trim().toUpperCase();
+
+  return (
+    eventCode === selectedEvent ||
+    eventCode.includes(selectedEvent) ||
+    (targetSlug && eventId === targetSlug) ||
+    eventId.toUpperCase() === selectedEvent ||
+    eventName.includes(selectedEvent) ||
+    regId.includes(`-${selectedEvent}-`)
+  );
+};
 
 const REPORT_TYPES = [
   { value: 'registration', label: 'Registrations', desc: 'All entries & leaders', icon: Layers },
@@ -80,31 +101,27 @@ export default function ExportPage() {
     const d = new Date(dateVal);
     if (isNaN(d)) return false;
     if (startDate) {
-      const s = new Date(startDate);
-      s.setHours(0, 0, 0, 0);
+      const s = new Date(`${startDate}T00:00:00`);
       if (d < s) return false;
     }
     if (endDate) {
-      const e = new Date(endDate);
-      e.setHours(23, 59, 59, 999);
+      const e = new Date(`${endDate}T23:59:59.999`);
       if (d > e) return false;
     }
     return true;
   };
 
+  const eventFilteredRegistrations = useMemo(() => {
+    return registrations.filter((r) => matchesEvent(r, selectedEvent));
+  }, [registrations, selectedEvent]);
+
   const filtered = useMemo(() => {
-    return registrations.filter((r) => {
-      const code = (r.eventCode || r.event_code || r.eventId || '').toUpperCase();
-      if (selectedEvent !== 'ALL' && !code.includes(selectedEvent)) return false;
-      if (!inDateRange(r.createdAt)) return false;
-      return true;
-    });
-  }, [registrations, selectedEvent, startDate, endDate]);
+    return eventFilteredRegistrations.filter((r) => inDateRange(r.createdAt));
+  }, [eventFilteredRegistrations, startDate, endDate]);
 
   const filteredAttendance = useMemo(() => {
     return attendance.filter((a) => {
-      const code = (a.eventId || a.eventCode || a.eventName || '').toUpperCase();
-      if (selectedEvent !== 'ALL' && !code.includes(selectedEvent)) return false;
+      if (!matchesEvent(a, selectedEvent)) return false;
       if (!inDateRange(a.markedAt || a.updatedAt || a.createdAt)) return false;
       return true;
     });
@@ -120,7 +137,10 @@ export default function ExportPage() {
     try {
       await generatePdf(
         reportType,
-        { registrations: filtered, attendance: filteredAttendance },
+        {
+          registrations: reportType === 'attendance' ? eventFilteredRegistrations : filtered,
+          attendance: filteredAttendance,
+        },
         { event: selectedEvent, startDate, endDate }
       );
       notify.success('PDF Generated', 'Official Srijan 2026 PDF report downloaded');

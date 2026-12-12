@@ -8,15 +8,11 @@ import {
   Cpu,
   Box,
   Layers,
-<<<<<<< HEAD
   Gauge,
-  ChevronRight
-=======
   HelpCircle,
   Megaphone,
   ChevronRight,
   Lock
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
 } from 'lucide-react';
 import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 
@@ -69,19 +65,6 @@ const EVENT_CONFIGS = {
     prize: '₹3,000',
     prizeSubtitle: 'PRIZE POOL',
     team: '1–2 Members',
-<<<<<<< HEAD
-    chips: ['Breadboard Test', 'Signal Tuning', 'Component Kit']
-  },
-  'event-7': {
-    tag: 'INSTRUMENTATION // CONTROL',
-    number: '07',
-    icon: Gauge,
-    iconColor: '#ffd799',
-    prize: 'TBA',
-    prizeSubtitle: 'CASH REWARDS',
-    team: 'Individual',
-    chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']
-=======
     chips: ['Circuit Build', 'Testing', 'Team 1–2']
   },
   'event-6': {
@@ -113,7 +96,16 @@ const EVENT_CONFIGS = {
     prizeSubtitle: 'PRIZE POOL',
     team: '2–4 Members',
     chips: ['Reel Making', 'Ad Creation', 'Team 2–4']
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+  },
+  'event-9': {
+    tag: 'INSTRUMENTATION // CONTROL',
+    number: '09',
+    icon: Gauge,
+    iconColor: '#ffd799',
+    prize: 'TBA',
+    prizeSubtitle: 'PRIZE POOL',
+    team: 'Individual',
+    chips: ['Electronics IQ', 'Sensor Detective', 'Fault Finder']
   }
 };
 
@@ -122,8 +114,9 @@ const EVENT_CONFIGS = {
  * Precision-scaled to fit within 2-column mobile layouts and 3-column desktop layouts.
  */
 export default function EventCard({ event }) {
-  const { registrationOpen } = useRegistrationStatus();
+  const { isEventRegistrationOpen } = useRegistrationStatus();
   if (!event) return null;
+  const registrationOpen = isEventRegistrationOpen(event);
 
   const config = EVENT_CONFIGS[event.id] || {
     tag: `${event.code || 'TECH'} // COMPETITION`,

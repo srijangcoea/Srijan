@@ -31,11 +31,6 @@ const EVENT_CODE_MAP = {
   'event-5': 'CIRCUIT',
   '5': 'CIRCUIT',
   'circuit': 'CIRCUIT',
-<<<<<<< HEAD
-  'event-7': 'INSTRONIX',
-  '7': 'INSTRONIX',
-  'instronix': 'INSTRONIX',
-=======
   'circuitmania': 'CIRCUIT',
   'event-6': 'PCB',
   '6': 'PCB',
@@ -50,7 +45,9 @@ const EVENT_CODE_MAP = {
   '8': 'ADMAD',
   'admad': 'ADMAD',
   'ad-mad': 'ADMAD',
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+  'event-9': 'INSTRONIX',
+  '9': 'INSTRONIX',
+  'instronix': 'INSTRONIX',
 };
 
 const getEventCodeFromSlug = (slug) => {

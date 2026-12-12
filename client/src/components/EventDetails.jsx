@@ -21,25 +21,6 @@ import { useRegistrationStatus } from '../contexts/RegistrationStatusContext';
 import toast from 'react-hot-toast';
 
 const PRIZE_MAP = {
-<<<<<<< HEAD
-  'event-1': '₹1,00,000',
-  'event-2': '₹30,000',
-  'event-3': '₹25,000',
-  'event-4': '₹20,000',
-  'event-5': '₹20,000',
-  'event-6': '₹20,000',
-  'event-7': 'To be announced',
-};
-
-const TAG_MAP = {
-  'event-1': 'CODE // 24HR',
-  'event-2': 'QUIZ // STAGE',
-  'event-3': 'HARDWARE // LAB',
-  'event-4': 'DESIGN // 3D',
-  'event-5': 'CIVIL // STRENGTH',
-  'event-6': 'ANALOG // DIGITAL',
-  'event-7': 'INSTRUMENTATION // CONTROL',
-=======
   'event-1': '₹5,000',
   'event-2': '₹4,000',
   'event-3': '₹3,000',
@@ -48,6 +29,7 @@ const TAG_MAP = {
   'event-6': '₹3,000',
   'event-7': '₹3,000',
   'event-8': '₹3,000',
+  'event-9': 'To be announced',
 };
 
 const TAG_MAP = {
@@ -59,12 +41,13 @@ const TAG_MAP = {
   'event-6': 'THE PCB DESIGNING',
   'event-7': 'QUIZ COMPETITION',
   'event-8': 'REEL & AD MAKING',
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+  'event-9': 'INSTRUMENTATION // CONTROL',
 };
 
 export default function EventDetails({ event, onOpenBrochure }) {
-  const { registrationOpen, closureMessage } = useRegistrationStatus();
+  const { isEventRegistrationOpen, closureMessage } = useRegistrationStatus();
   if (!event) return null;
+  const registrationOpen = isEventRegistrationOpen(event);
 
   const prizeAmount =
     event.prizePool && event.prizePool !== 'To be announced'

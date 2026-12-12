@@ -32,15 +32,6 @@ import { notify } from '../../utils/toast';
 
 const EVENT_TABS = [
   { code: 'ALL', label: 'All Events' },
-<<<<<<< HEAD
-  { code: 'HACK', label: 'Hackathon' },
-  { code: 'KBC', label: 'KBC Quiz' },
-  { code: 'PCB', label: 'PCB Design' },
-  { code: 'CAD', label: 'CAD Model' },
-  { code: 'BRG', label: 'Bridge Making' },
-  { code: 'CIRCUIT', label: 'Circuit Making' },
-  { code: 'INSTRONIX', label: 'INSTRONIX' },
-=======
   { code: 'HACK', label: 'HACKFORGE' },
   { code: 'EXPO', label: 'TechVista' },
   { code: 'CAD', label: 'DesignX' },
@@ -49,7 +40,7 @@ const EVENT_TABS = [
   { code: 'PCB', label: 'PCB RIX' },
   { code: 'KBC', label: 'KBC' },
   { code: 'ADMAD', label: 'AD-Mad' },
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+  { code: 'INSTRONIX', label: 'INSTRONIX' },
 ];
 
 export default function RegistrationsPage() {
@@ -106,22 +97,14 @@ export default function RegistrationsPage() {
           eventCode === activeTab ||
           eventCode.includes(activeTab) ||
           (activeTab === 'HACK' && (eventCode.includes('HACK') || reg.eventId === 'event-1')) ||
-<<<<<<< HEAD
-          (activeTab === 'KBC' && (eventCode.includes('KBC') || reg.eventId === 'event-2')) ||
-          (activeTab === 'PCB' && (eventCode.includes('PCB') || reg.eventId === 'event-3')) ||
-          (activeTab === 'CAD' && (eventCode.includes('CAD') || reg.eventId === 'event-4')) ||
-          (activeTab === 'BRG' && (eventCode.includes('BRG') || reg.eventId === 'event-5')) ||
-          (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-6')) ||
-          (activeTab === 'INSTRONIX' && (eventCode.includes('INSTRONIX') || reg.eventId === 'event-7'));
-=======
           (activeTab === 'EXPO' && (eventCode.includes('EXPO') || reg.eventId === 'event-2')) ||
           (activeTab === 'CAD' && (eventCode.includes('CAD') || reg.eventId === 'event-3')) ||
           (activeTab === 'BRG' && (eventCode.includes('BRG') || reg.eventId === 'event-4')) ||
           (activeTab === 'CIRCUIT' && (eventCode.includes('CIRCUIT') || reg.eventId === 'event-5')) ||
           (activeTab === 'PCB' && (eventCode.includes('PCB') || reg.eventId === 'event-6')) ||
           (activeTab === 'KBC' && (eventCode.includes('KBC') || reg.eventId === 'event-7')) ||
-          (activeTab === 'ADMAD' && (eventCode.includes('ADMAD') || reg.eventId === 'event-8'));
->>>>>>> 6e92cebfea7a7f1b7b7f4695d1e06ce0cc6fe989
+          (activeTab === 'ADMAD' && (eventCode.includes('ADMAD') || reg.eventId === 'event-8')) ||
+          (activeTab === 'INSTRONIX' && (eventCode.includes('INSTRONIX') || reg.eventId === 'event-9'));
         if (!tabMatch) return false;
       }
 

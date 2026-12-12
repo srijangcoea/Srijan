@@ -23,7 +23,7 @@ export default function EventsPage() {
             Events &amp; Competitions
           </h1>
           <p className="font-sans text-base text-[#bac9cc] max-w-3xl leading-relaxed mt-1">
-            Explore all 8 technical and non-technical events of Srijan 2026. Check event rules, team sizes, and register online.
+            Explore all {events.length} technical and non-technical events of Srijan 2026. Check event rules, team sizes, and register online.
           </p>
         </div>
 

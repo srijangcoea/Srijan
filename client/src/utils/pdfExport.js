@@ -665,6 +665,18 @@ function buildTeamReport(doc, logo, registrations, filters) {
 }
 
 // ─── 5. Attendance Report ─────────────────────────────────────────────────────
+const EVENT_SLUG_LABELS = {
+  'event-1': 'HACKFORGE (HACK)',
+  'event-2': 'TechVista (EXPO)',
+  'event-3': 'DesignX (CAD)',
+  'event-4': 'BridgeCraft (BRG)',
+  'event-5': 'Circuit Mania (CIRCUIT)',
+  'event-6': 'PCB RIX (PCB)',
+  'event-7': 'KBC',
+  'event-8': 'AD-Mad (ADMAD)',
+  'event-9': 'INSTRONIX',
+};
+
 function buildAttendanceReport(doc, logo, attendanceData, registrations, filters) {
   const subtitle = buildFilterSubtitle(filters);
   let y = addHeader(doc, logo, 'Attendance Report', subtitle);
@@ -674,6 +686,13 @@ function buildAttendanceReport(doc, logo, attendanceData, registrations, filters
     'Attendance Report',
     'On-desk verification log of marked present and absent participants.'
   );
+
+  const regById = new Map();
+  (registrations || []).forEach((r) => {
+    if (r._id) regById.set(String(r._id).trim().toUpperCase(), r);
+    if (r.registrationId) regById.set(String(r.registrationId).trim().toUpperCase(), r);
+    if (r.registration_id) regById.set(String(r.registration_id).trim().toUpperCase(), r);
+  });
 
   const attended = attendanceData.filter(
     (a) => a.present === true || a.present === 'true' || a.attended === true
@@ -690,19 +709,39 @@ function buildAttendanceReport(doc, logo, attendanceData, registrations, filters
 
   y = addSectionTitle(doc, y, 'Attendance Records');
 
-  const rows = attendanceData.map((a, i) => {
-    const reg =
-      registrations.find(
-        (r) => r._id === a.registrationId || r.registrationId === a.registrationId
-      ) || {};
+  const sorted = [...attendanceData].sort((a, b) => {
+    const ta = new Date(a.markedAt || a.updatedAt || a.createdAt || 0).getTime() || 0;
+    const tb = new Date(b.markedAt || b.updatedAt || b.createdAt || 0).getTime() || 0;
+    return tb - ta;
+  });
+
+  const rows = sorted.map((a, i) => {
+    const lookupKey = String(a.registrationId || a.registration_id || '').trim().toUpperCase();
+    const reg = regById.get(lookupKey) || {};
     const lead = getLeader(reg);
     const isPresent = a.present === true || a.present === 'true' || a.attended === true;
+    const rawSlug = String(a.eventId || reg.eventId || '').trim().toLowerCase();
+    const eventDisplay =
+      a.eventName ||
+      reg.eventName ||
+      EVENT_SLUG_LABELS[rawSlug] ||
+      a.eventCode ||
+      reg.eventCode ||
+      a.eventId ||
+      '—';
+    const teamOrType =
+      reg.teamName || reg.team_name
+        ? `${reg.teamName || reg.team_name}${reg.teamSize > 1 ? ` (${reg.teamSize})` : ''}`
+        : reg.registrationType === 'team'
+          ? 'Team'
+          : 'Individual';
 
     return {
       sl: i + 1,
-      regId: safe(a.registrationId),
+      regId: safe(a.registrationId || a.registration_id),
       name: safe(a.participantName || a.name || lead.name || reg.name),
-      event: safe(a.eventName || a.eventCode || a.eventId || getEventLabel(reg)),
+      team: safe(teamOrType),
+      event: safe(eventDisplay),
       present: isPresent ? 'Present' : 'Absent',
       markedAt: fmtDateTime(a.markedAt || a.updatedAt || a.createdAt),
     };
@@ -720,18 +759,20 @@ function buildAttendanceReport(doc, logo, attendanceData, registrations, filters
         { header: '#', dataKey: 'sl' },
         { header: 'Reg. ID', dataKey: 'regId' },
         { header: 'Participant / Leader', dataKey: 'name' },
+        { header: 'Team / Type', dataKey: 'team' },
         { header: 'Event', dataKey: 'event' },
         { header: 'Status', dataKey: 'present' },
         { header: 'Marked At', dataKey: 'markedAt' },
       ],
       rows,
       {
-        sl: { cellWidth: 10, halign: 'center' },
-        regId: { cellWidth: 30 },
-        name: { cellWidth: 46 },
-        event: { cellWidth: 36 },
-        present: { cellWidth: 22, halign: 'center' },
-        markedAt: { cellWidth: 36 },
+        sl: { cellWidth: 8, halign: 'center' },
+        regId: { cellWidth: 27 },
+        name: { cellWidth: 38 },
+        team: { cellWidth: 26 },
+        event: { cellWidth: 29 },
+        present: { cellWidth: 19, halign: 'center' },
+        markedAt: { cellWidth: 33 },
       },
       {
         didParseCell: (data) => {
@@ -745,10 +786,17 @@ function buildAttendanceReport(doc, logo, attendanceData, registrations, filters
     )
   );
 
-  addInsightsSection(doc, logo, 'Attendance Report', subtitle, [
+  const pendingCount = Math.max(0, (registrations?.length || 0) - attendanceData.length);
+  const insights = [
     `${attended.length} of ${attendanceData.length} marked entries attended (${pct}% attendance rate).`,
     `${absent} entries were marked absent.`,
-  ]);
+  ];
+  if (registrations?.length > 0 && !filters?.startDate && !filters?.endDate) {
+    insights.push(
+      `${attendanceData.length} of ${registrations.length} registered entries have attendance marked (${pendingCount} pending check-in).`
+    );
+  }
+  addInsightsSection(doc, logo, 'Attendance Report', subtitle, insights);
 }
 
 // ─── 6. Certificate Eligibility Report ───────────────────────────────────────
