@@ -39,7 +39,8 @@ export const protect = async (req, res, next) => {
     if (!decoded.exp || !/^[a-f0-9]{24}$/i.test(decoded.id)) throw new Error('Invalid claims');
     const admin = await Admin.findById(decoded.id).select('-password +sessionHash');
 
-    if (!admin || !admin.isActive || admin.sessionHash !== sessionHash(token)) {
+    if (!admin || !admin.isActive || !process.env.ADMIN_EMAIL ||
+        admin.email !== process.env.ADMIN_EMAIL.trim().toLowerCase() || admin.sessionHash !== sessionHash(token)) {
       return res.status(401).json({
         success: false,
         message: 'Admin account not found or deactivated.',

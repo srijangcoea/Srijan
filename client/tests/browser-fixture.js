@@ -1,3 +1,6 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { RegistrationStatusProvider, useRegistrationStatus } from '../src/contexts/RegistrationStatusContext.jsx';
 import { submitRegistration } from '../src/services/registrationService.js';
 import { adminLogin, authorizeExport, getAllRegistrations, clearAdminSession, endSession } from '../src/services/adminService.js';
 import { registrationWorkbook } from '../src/utils/workbook.js';
@@ -32,10 +35,30 @@ async function run() {
       ? response([{...row,registrationId:'TEST-02'}]) : response([row], {nextCursor:'a'.repeat(24)});
     return response({});
   };
+  const calls = [];
+  const mock = window.fetch;
+  window.fetch = async url => {
+    calls.push(new URL(url, location.origin).pathname);
+    return response({ registrationOpen: true, openEventIds: ['event-2'] });
+  };
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const availability = await new Promise(resolve => {
+    function Probe() {
+      const status = useRegistrationStatus();
+      React.useEffect(() => { if (!status.loading) resolve(status); }, [status]);
+      return null;
+    }
+    root.render(React.createElement(RegistrationStatusProvider, null, React.createElement(Probe)));
+  });
+  root.unmount();
+  window.fetch = mock;
+  check(calls.length > 0 && calls.every(path => path === '/api/settings/registration'), 'unexpected public fetch');
+  check(availability.isEventRegistrationOpen('event-2') && !availability.isEventRegistrationOpen('event-1'), 'availability');
   const receipt = await submitRegistration({teamName:'Sample',leader:row.teamLeader,teamSize:1},
     {id:row.eventId,name:row.eventName,code:'TEST',maxTeamSize:4});
   check(receipt.data.registrationId === row.registrationId,'receipt');
-  await adminLogin('admin@example.test','fixture','123456');
+  await adminLogin('admin@example.test','fixture');
   const page = await getAllRegistrations();
   check(page.data.length === 2,'pagination');
   await authorizeExport('xlsx','registration',1);

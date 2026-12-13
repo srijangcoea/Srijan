@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { once } from 'node:events';
-import { createHmac, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Admin } from './models/Admin.js';
 import { Registration } from './models/Registration.js';
@@ -85,7 +85,7 @@ test('isolated database permissions, indexes and authenticated application workf
   Object.assign(process.env, {
     NODE_ENV: 'test', DOTENV_CONFIG_PATH: 'nonexistent.env', MONGO_URI: '',
     JWT_SECRET: randomBytes(36).toString('hex'), TURNSTILE_SECRET: 'fixture', TURNSTILE_HOSTNAME: 'example.test',
-    ADMIN_TOTP_KEYS: JSON.stringify({ [admin.id]: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' })
+    ADMIN_EMAIL: admin.email, ADMIN_PASSWORD_HASH: (await fixture.findOne({})).password
   });
   const { default: app } = await import('./server.js');
   server = app.listen(0, '127.0.0.1');
@@ -105,14 +105,19 @@ test('isolated database permissions, indexes and authenticated application workf
     assert.match(response.headers.get('cache-control'), /no-store/);
     return expected === 204 ? null : (await response.json()).data;
   }
-  const step = Buffer.alloc(8);
-  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const digest = createHmac('sha1', '12345678901234567890').update(step).digest();
-  const otp = String((digest.readUInt32BE(digest[19] % 16) & 0x7fffffff) % 1000000).padStart(6, '0');
-  token = (await call('admin/login', 'POST', { email: admin.email, password, otp })).token;
+  token = (await call('admin/login', 'POST', { email: admin.email, password })).token;
   await call('admin/me');
   await call('admin/settings/registration', 'PATCH', { registrationOpen: true });
   await call('events/event-2', 'PATCH', { registrationOpen: true, venue: 'Fixture' });
+  const events = await call('events');
+  assert.ok(events.some(event => event.slug === 'event-2'));
+  assert.equal((await call('events/event-2')).venue, 'Fixture');
+  assert.equal((await call('admin/settings/registration')).registrationOpen, true);
+  const availability = () => call('settings/registration', 'GET', undefined, 200, false);
+  assert.ok((await availability()).openEventIds.includes('event-2'));
+  await call('events/event-2', 'PATCH', {registrationDeadline:'2020-01-01'});
+  assert.ok(!(await availability()).openEventIds.includes('event-2'));
+  await call('events/event-2', 'PATCH', {registrationDeadline:null});
   const registration = {
     eventId: 'event-2', teamName: 'Fixture', registrationType: 'team', termsAccepted: true,
     teamLeader: { name: 'Test', email: 'a@example.test', phone: '9000000000', branch: 'Test', year: '1' }

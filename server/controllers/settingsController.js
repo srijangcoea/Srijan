@@ -1,4 +1,5 @@
 import { SiteSettings, DEFAULT_CLOSURE_MESSAGE } from '../models/SiteSettings.js';
+import { initialEvents } from '../data/seedData.js';
 import { Event } from '../models/Event.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { checkDBConnection } from '../config/db.js';
@@ -41,15 +42,19 @@ export const getRegistrationSettings = async (req, res, next) => {
     res.set('Expires', '0');
 
     const settings = await getOrCreateRegistrationSettings();
-
-    res.status(200).json({
-      success: true,
-      data: {
-        registrationOpen: settings.registrationOpen === true,
-        closureMessage: settings.closureMessage || DEFAULT_CLOSURE_MESSAGE,
-        updatedAt: settings.updatedAt || null,
-      },
-    });
+    const registrationOpen = settings.registrationOpen === true;
+    const slugs = initialEvents.map(event => event.slug);
+    const available = registrationOpen
+      ? await Event.find({ slug: { $in: slugs }, registrationOpen: true,
+          $or: [{ registrationDeadline: null }, { registrationDeadline: { $gt: new Date() } }],
+        }, { _id: 0, slug: 1 }).lean()
+      : [];
+    const open = new Set(available.map(event => event.slug));
+    res.json({ success: true, data: {
+      registrationOpen,
+      ...(registrationOpen ? {} : { closureMessage: settings.closureMessage || DEFAULT_CLOSURE_MESSAGE }),
+      openEventIds: slugs.filter(slug => open.has(slug)),
+    } });
   } catch (error) {
     next(error);
   }
@@ -125,3 +130,15 @@ export const updateRegistrationSettings = async (req, res, next) => {
     next(error);
   }
 };
+
+export async function getAdminRegistrationSettings(req, res, next) {
+  try {
+    const settings = await getOrCreateRegistrationSettings();
+    res.json({ success: true, data: {
+      registrationOpen: settings.registrationOpen === true,
+      closureMessage: settings.closureMessage || DEFAULT_CLOSURE_MESSAGE,
+      updatedAt: settings.updatedAt || null,
+      updatedBy: settings.updatedBy || null,
+    } });
+  } catch (error) { next(error); }
+}

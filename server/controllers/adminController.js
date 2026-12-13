@@ -1,4 +1,4 @@
-import { verifyCode } from '../middleware/totp.js';
+import bcrypt from 'bcryptjs';
 import { Admin } from '../models/Admin.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { generateToken, sessionHash } from '../middleware/auth.js';
@@ -16,20 +16,21 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    const { email, password, otp } = req.body;
+    const { email, password } = req.body;
     const deny = () => res.status(401).json({ success: false, message: 'Invalid login.' });
     if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' ||
         !password || Buffer.byteLength(password) > 72) return deny();
-    const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
-    if (!admin?.isActive || admin.role !== 'super_admin' || !(await admin.comparePassword(password))) return deny();
-    const keys = JSON.parse(process.env.ADMIN_TOTP_KEYS || '{}');
-    const step = verifyCode(keys[String(admin._id)], otp);
-    if (!step) return deny();
+    const allowed = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const hash = process.env.ADMIN_PASSWORD_HASH;
+    if (!allowed || !hash) return deny();
+    const valid = await bcrypt.compare(password, hash);
+    if (!valid || email.trim().toLowerCase() !== allowed) return deny();
+    const admin = await Admin.findOne({ email: allowed, isActive: true, role: 'super_admin' });
+    if (!admin?.isActive || admin.role !== 'super_admin') return deny();
     const token = generateToken(admin._id);
     const used = await Admin.updateOne({
-      _id: admin._id, isActive: true, role: 'super_admin',
-      $or: [{ lastOtpStep: { $exists: false } }, { lastOtpStep: { $lt: step } }],
-    }, { $set: { lastOtpStep: step, sessionHash: sessionHash(token), lastLogin: new Date() } });
+      _id: admin._id, email: allowed, isActive: true, role: 'super_admin',
+    }, { $set: { sessionHash: sessionHash(token), lastLogin: new Date() } });
     if (!used.modifiedCount) return deny();
 
 

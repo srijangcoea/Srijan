@@ -42,7 +42,6 @@ const adminSchema = new mongoose.Schema(
     },
     lastLogin: Date,
     sessionHash: { type: String, select: false },
-    lastOtpStep: { type: Number, select: false },
   },
   { timestamps: true }
 );

@@ -12,7 +12,7 @@ import {
   getAttendance,
   getAttendanceStats,
 } from '../controllers/attendanceController.js';
-import { updateRegistrationSettings } from '../controllers/settingsController.js';
+import { getAdminRegistrationSettings, updateRegistrationSettings } from '../controllers/settingsController.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { protect, superAdminOnly } from '../middleware/auth.js';
 
@@ -56,6 +56,7 @@ router.get('/attendance', getAttendance);
 router.get('/attendance/stats', getAttendanceStats);
 
 // Registration Control Settings
+router.get('/settings/registration', getAdminRegistrationSettings);
 router.patch('/settings/registration', updateRegistrationSettings);
 
 // Activity log

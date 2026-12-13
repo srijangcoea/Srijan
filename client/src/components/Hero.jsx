@@ -272,32 +272,32 @@ export default function Hero() {
           </div>
 
           {/* Item 7: Dual Elevated Action Buttons */}
-          <div className="fade-seq-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-[460px] mx-auto mb-6">
+          <div className="fade-seq-7 grid grid-cols-2 gap-2 sm:gap-4 w-full max-w-[460px] mx-auto mb-6">
             {registrationOpen ? (
               <Link
                 to="/register"
-                className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-[#22e5ff] hover:bg-[#52eeff] text-[#00131c] font-sans text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_0_28px_rgba(34,229,255,0.45)] hover:shadow-[0_0_36px_rgba(34,229,255,0.7)] hover:-translate-y-0.5 active:translate-y-0 text-center"
+                className="min-w-0 px-2 sm:px-6 py-3.5 rounded-full bg-[#22e5ff] hover:bg-[#52eeff] text-[#00131c] font-sans text-[11px] min-[375px]:text-xs sm:text-sm font-bold uppercase sm:tracking-wider flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300 shadow-[0_0_28px_rgba(34,229,255,0.45)] hover:shadow-[0_0_36px_rgba(34,229,255,0.7)] hover:-translate-y-0.5 active:translate-y-0 text-center"
               >
                 <span>Register Now</span>
-                <UserCheck className="w-4 h-4" />
+                <UserCheck className="w-4 h-4 shrink-0" />
               </Link>
             ) : (
               <button
                 type="button"
                 disabled
-                className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-rose-950/60 border border-rose-500/40 text-rose-300 font-sans text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed opacity-80 text-center"
+                className="min-w-0 px-2 sm:px-6 py-3.5 rounded-full bg-rose-950/60 border border-rose-500/40 text-rose-300 font-sans text-[11px] min-[375px]:text-xs sm:text-sm font-bold uppercase sm:tracking-wider flex items-center justify-center gap-1 sm:gap-2 cursor-not-allowed opacity-80 text-center"
               >
-                <Lock className="w-4 h-4" />
+                <Lock className="w-4 h-4 shrink-0" />
                 <span>Registration Closed</span>
               </button>
             )}
 
             <Link
               to="/events"
-              className="w-full sm:w-1/2 px-6 py-3.5 rounded-full bg-[#081522]/85 hover:bg-[#0c2033] border border-[#22e5ff]/35 hover:border-[#22e5ff] text-slate-100 font-sans text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 shadow-md hover:-translate-y-0.5 active:translate-y-0 group text-center"
+              className="min-w-0 px-2 sm:px-6 py-3.5 rounded-full bg-[#081522]/85 hover:bg-[#0c2033] border border-[#22e5ff]/35 hover:border-[#22e5ff] text-slate-100 font-sans text-[11px] min-[375px]:text-xs sm:text-sm font-semibold sm:tracking-wide flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300 shadow-md hover:-translate-y-0.5 active:translate-y-0 group text-center"
             >
               <span>Explore Events</span>
-              <ArrowRight className="w-4 h-4 text-[#22e5ff] group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#22e5ff] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 

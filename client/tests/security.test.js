@@ -27,12 +27,12 @@ test('production headers and bundle checks',async () => {
   const paths = await readdir(dist,{recursive:true});
   assert.ok(paths.includes('index.html'));
   const known = Object.entries(process.env).filter(([k,v]) =>
-    /^(MONGO_URI|JWT_SECRET|TURNSTILE_SECRET|ADMIN_TOTP_KEYS|SECURITY_ALERT_URL)$/.test(k) && v.length > 10);
+    /^(MONGO_URI|JWT_SECRET|TURNSTILE_SECRET|ADMIN_PASSWORD_HASH|SECURITY_ALERT_URL)$/.test(k) && v.length > 10);
   for (const path of paths) {
     assert.doesNotMatch(path,/\.(map|env|pem|key|sql|xlsx|csv)$/i);
     if (!/\.(js|html|css|json)$/i.test(path)) continue;
     const content = await readFile(join(dist,path),'utf8');
-    assert.ok(!/mongodb(?:\+srv)?:\/\/|-----BEGIN .*PRIVATE KEY|service_role|TURNSTILE_SECRET|ADMIN_TOTP_KEYS|JWT_SECRET|MONGO_URI/.test(content),path);
+    assert.ok(!/mongodb(?:\+srv)?:\/\/|-----BEGIN .*PRIVATE KEY|service_role|TURNSTILE_SECRET|ADMIN_PASSWORD_HASH|JWT_SECRET|MONGO_URI/.test(content),path);
     for (const [key,value] of known) assert.ok(!content.includes(value),key + ' exposed in ' + path);
   }
 });

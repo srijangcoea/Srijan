@@ -1,5 +1,9 @@
 # Srijan 2026 security audit
 
+## Current login configuration
+
+The administrator requested password-only access after the audit. This supersedes the historical MFA references and setup steps below. Configure ADMIN_EMAIL, ADMIN_PASSWORD_HASH (bcrypt cost 12) and JWT_SECRET on the API server. Only a matching existing active super_admin can log in. The configured hash is authoritative for portal login. The previous database password and authenticator cannot be used as fallback. Rotate the signing secret at cutover and use a unique password outside chat for production. Removing the second factor increases the impact of password disclosure.
+
 13 December 2026. Phase 2 review and local synthetic verification. No production probes, credential changes, provider settings changes or deployments were performed by the auditor.
 
 **Release decision ? hold production rollout.** The local changes passed 15 automated test groups. The exposed database identity, provider configuration, live logging and deployment revision require owner verification. Preserve the incident evidence before cleanup. The Phase 2 sections below supersede the earlier test scope.
@@ -141,11 +145,14 @@ Unauthorized viewing, copying, changes and deletion remain undetermined. Potenti
 
 ## API inventory after the patch
 
+The public React provider requests only registration availability. The response contains the global flag, public event slugs that are currently open and a closure message when globally closed. Full event data and settings require an active super_admin. Deploy the backend and client together. An older API without the availability array causes the new client to show registration as closed.
+
 All paths below have the /api prefix. GET routes also handle HEAD under Express.
 
 | Access | Methods and paths |
 | --- | --- |
-| Public metadata | GET /health, /events, /events/:id, /settings/registration |
+| Public metadata | GET /health, /settings/registration |
+| Active super_admin | GET /events, /events/:id, /admin/settings/registration |
 | Public submission | POST /registrations with validated JSON, challenge, global and event flags, deadline and duplicate checks |
 | Public authentication | POST /admin/login with email, bcrypt password and TOTP |
 | Active super_admin | GET /admin/me and /admin/dashboard, POST /admin/logout |

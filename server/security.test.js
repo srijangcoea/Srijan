@@ -1,18 +1,18 @@
 import jwt from 'jsonwebtoken';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes, createHmac } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { ActivityLog } from './models/ActivityLog.js';
 import { Admin } from './models/Admin.js';
 import { Registration } from './models/Registration.js';
 import { SiteSettings } from './models/SiteSettings.js';
 import { Event } from './models/Event.js';
-import { verifyCode } from './middleware/totp.js';
+import bcrypt from 'bcryptjs';
 import { generateToken, sessionHash } from './middleware/auth.js';
 
 Object.assign(process.env, {
-  NODE_ENV: 'test', DOTENV_CONFIG_PATH: 'nonexistent.env', JWT_SECRET: randomBytes(40).toString('hex'),
+  ADMIN_EMAIL: 'test@example.test', NODE_ENV: 'test', DOTENV_CONFIG_PATH: 'nonexistent.env', JWT_SECRET: randomBytes(40).toString('hex'),
   TURNSTILE_SECRET: 'synthetic', TURNSTILE_HOSTNAME: 'example.test', MONGO_URI: '',
 });
 const { default: app } = await import('./server.js');
@@ -29,14 +29,14 @@ const lean = value => ({ lean: async () => value });
 SiteSettings.findOne = () => lean(settings);
 Event.findOneAndUpdate = async () => event;
 Event.findOne = () => lean(event);
-Event.find = () => ({ sort: () => lean([event]) });
+Event.find = () => ({ lean: async () => [event], sort: () => lean([event]) });
 let existing = null;
 Registration.findOne = () => lean(existing);
 Registration.countDocuments = async () => 0;
 Registration.exists = async () => false;
 let saved;
 Registration.create = async doc => { saved = doc; };
-const admin = { role: 'coordinator', isActive: true };
+const admin = { email: 'test@example.test', role: 'coordinator', isActive: true };
 Admin.findById = () => ({ select: async () => admin });
 Admin.findOne = async () => null;
 const server = app.listen(0, '127.0.0.1');
@@ -64,29 +64,21 @@ test('anonymous requests cannot access participant or admin endpoints', async ()
     assert.equal((await call(path, method, ['GET','DELETE'].includes(method) ? undefined : {})).status,401,route);
   }
 });
-test('public event responses omit private fields even on legacy records', async () => {
-  event.participants = [{ email: 'private@example.test' }];
-  event.internalNotes = 'private';
-  event.description = { email: 'private@example.test' };
-  for (const path of ['events', 'events/event-1']) {
+test('event records and full settings are inaccessible to anonymous browsers', async () => {
+  for (const path of ['events?_t=123', 'events/event-1', 'admin/settings/registration']) {
     const response = await call(path);
-    assert.equal(response.status, 200);
-    const text = await response.text();
-    assert.match(text, /event-1/);
-    assert.doesNotMatch(text, /private|participants|internalNotes/);
+    assert.equal(response.status, 401);
+    assert.doesNotMatch(await response.text(), /event-1|_id|__v|database|private/);
   }
-  delete event.participants;
-  delete event.internalNotes;
-  delete event.description;
 });
 
 test('role, deactivation and token verification', async () => {
   const headers = { Authorization: 'Bearer ' + generateToken('a'.repeat(24)) };
   admin.sessionHash = sessionHash(headers.Authorization.slice(7));
   assert.equal((await call('registrations','GET',undefined,headers)).status,403);
-  for (const [path, method] of [['admin/exports','POST'],['admin/settings/registration','PATCH'],
+  for (const [path, method] of [['events','GET'],['events/event-1','GET'],['admin/exports','POST'],['admin/settings/registration','PATCH'],
     ['registrations/TEST','DELETE']]) {
-    assert.equal((await call(path,method,method === 'DELETE' ? undefined : {},headers)).status,403);
+    assert.equal((await call(path,method,['DELETE','GET'].includes(method) ? undefined : {},headers)).status,403);
   }
   admin.role = 'super_admin';
   assert.equal((await call('admin/me','GET',undefined,headers)).status,200);
@@ -113,7 +105,7 @@ test('expired signed JWT and untrusted uploads denied, API headers enforced', as
 test('settings timestamp accepted, private fields omitted', async () => {
   const res = await call('settings/registration?_t=1');
   assert.equal(res.status,200);
-  assert.equal((await res.json()).data.updatedBy,undefined);
+  assert.deepEqual((await res.json()).data,{ registrationOpen:true, openEventIds:['event-1'] });
   assert.match(res.headers.get('cache-control'),/no-store/);
 });
 test('origin, size, operator and mass assignment controls', async () => {
@@ -144,32 +136,27 @@ test('confirmation only and duplicate privacy', async () => {
   assert.equal(duplicate.status,409);
   assert.doesNotMatch(await duplicate.text(),/SECRET-ID|example.test/);
 });
-test('login, MFA replay prevention, private fields and logout', async () => {
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const digest = createHmac('sha1','12345678901234567890').update(counter).digest();
-  const otp = String((digest.readUInt32BE(digest[19] % 16) & 0x7fffffff) % 1000000).padStart(6,'0');
+test('email and password, private fields and logout', async () => {
+  const password = randomBytes(18).toString('hex');
+  process.env.ADMIN_PASSWORD_HASH = await bcrypt.hash(password, 12);
   const account = new Admin({ name: 'Synthetic', role: 'super_admin', email: 'test@example.test' });
-  account.comparePassword = async () => true;
-  process.env.ADMIN_TOTP_KEYS = JSON.stringify({ [account.id]: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' });
   Admin.findOne = async () => account;
   Admin.findById = () => ({ select: async () => account });
   ActivityLog.create = async () => {};
   Admin.updateOne = async (where, update) => {
     if (update.$unset) account.sessionHash = undefined;
     else {
-      if (account.lastOtpStep >= where.$or[1].lastOtpStep.$lt) return { modifiedCount: 0 };
       Object.assign(account, update.$set);
     }
     return { modifiedCount: 1 };
   };
-  const login = otp => call('admin/login','POST',{email:account.email,password:'synthetic',otp});
-  assert.equal((await login('invalid')).status,401);
-  const res = await login(otp);
+  const login = (email, password) => call('admin/login','POST',{email,password});
+  assert.equal((await login(account.email,'invalid')).status,401);
+  assert.equal((await login('other@example.test',password)).status,401);
+  const res = await login(account.email,password);
   assert.equal(res.status,200);
   const { data } = await res.json();
   const headers = {Authorization: 'Bearer ' + data.token};
-  assert.equal((await login(otp)).status,401);
   const profile = await call('admin/me','GET',undefined,headers);
   assert.equal(profile.status,200);
   assert.doesNotMatch(await profile.text(),/sessionHash|lastOtpStep|password/);
@@ -177,8 +164,7 @@ test('login, MFA replay prevention, private fields and logout', async () => {
   assert.equal((await call('admin/me','GET',undefined,headers)).status,401);
 });
 
-test('RFC 6238 vector and throttling', async () => {
-  assert.equal(verifyCode('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ','287082',59000),1);
+test('login and registration throttling', async () => {
   for(let i=3;i<6;i++) assert.equal((await call('admin/login','POST',{})).status,i===5?429:401);
   for(let i=0;i<21;i++) assert.equal([400,429].includes((await submit({})).status),true);
   assert.equal((await submit()).status,429);

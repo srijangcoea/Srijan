@@ -5,7 +5,6 @@
  * ============================================================================
  */
 
-import { events as defaultEvents } from '../data/events.js';
 import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
 // Keep the short-lived credential out of browser storage.
@@ -102,14 +101,14 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 }
 
 // ─── Auth ──────────────────────────────────────────────
-export const adminLogin = async (email, password, otp) => {
+export const adminLogin = async (email, password) => {
   invalidateAdminCache();
   let res;
   try {
     res = await fetch(`${API_BASE}/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, otp }),
+      body: JSON.stringify({ email, password }),
     });
   } catch {
     throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);
@@ -339,14 +338,8 @@ export const getAdminEvents = async (opts = {}) =>
   cachedFetch(
     'events',
     async () => {
-      try {
-        const res = await fetch(`${API_BASE}/events`, {
-          headers: getAuthHeaders(),
-        });
-        return await handleResponse(res);
-      } catch {
-        return { success: true, data: defaultEvents };
-      }
+      const res = await fetch(API_BASE + '/events', { headers: getAuthHeaders(), cache: 'no-store' });
+      return handleResponse(res);
     },
     opts
   );
@@ -374,104 +367,22 @@ export const updateAdminEvent = async (id, data) => {
 };
 
 // ─── Registration Control Settings ──────────────────────────────────────────
-let settingsApiSupported = true;
-const CLOSURE_MSG_STORAGE_KEY = 'srijan_closure_msg';
-
-const getFallbackClosureMsg = () => {
-  try {
-    return (
-      localStorage.getItem(CLOSURE_MSG_STORAGE_KEY) ||
-      'Registrations are temporarily closed. Please check back later.'
-    );
-  } catch {
-    return 'Registrations are temporarily closed. Please check back later.';
-  }
-};
-
 export const getRegistrationSettings = async () => {
-  if (settingsApiSupported) {
-    const res = await fetch(`${API_BASE}/settings/registration?_t=${Date.now()}`, {
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache' },
-    });
-    if (res.status !== 404) {
-      return handleResponse(res);
-    }
-    settingsApiSupported = false;
-  }
-
-  // Fallback for backends without /api/settings/registration: derive from /api/events
-  const eventsRes = await getAdminEvents({ force: true });
-  const list = Array.isArray(eventsRes?.data) ? eventsRes.data : [];
-  const anyOpen = list.length > 0 ? list.some((ev) => ev.registrationOpen !== false) : true;
-  return {
-    success: true,
-    data: {
-      registrationOpen: anyOpen,
-      closureMessage: getFallbackClosureMsg(),
-      updatedBy: null,
-      updatedAt: new Date().toISOString(),
-    },
-  };
+  const res = await fetch(API_BASE + '/admin/settings/registration', {
+    headers: getAuthHeaders(), cache: 'no-store',
+  });
+  return handleResponse(res);
 };
 
-export const updateRegistrationSettings = async (payload) => {
-  if (settingsApiSupported) {
-    const res = await fetch(`${API_BASE}/admin/settings/registration`, {
-      method: 'PATCH',
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    if (res.status !== 404) {
-      const data = await handleResponse(res);
-      invalidateAdminCache('dashboard', 'events');
-      return data;
-    }
-    settingsApiSupported = false;
-  }
-
-  // Fallback for backends without /api/admin/settings/registration: toggle all events via /api/events/:id
-  if (typeof payload.closureMessage === 'string') {
-    try {
-      localStorage.setItem(
-        CLOSURE_MSG_STORAGE_KEY,
-        payload.closureMessage.trim() || 'Registrations are temporarily closed. Please check back later.'
-      );
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  let nextOpen = true;
-  if (typeof payload.registrationOpen === 'boolean') {
-    nextOpen = payload.registrationOpen;
-    const eventsRes = await getAdminEvents({ force: true });
-    const list = Array.isArray(eventsRes?.data) ? eventsRes.data : [];
-    await Promise.all(
-      list.map((ev) =>
-        updateAdminEvent(ev._id || ev.slug || ev.id || ev.code, {
-          registrationOpen: nextOpen,
-        })
-      )
-    );
-  } else {
-    const current = await getRegistrationSettings();
-    nextOpen = current?.data?.registrationOpen !== false;
-  }
-
+export const updateRegistrationSettings = async payload => {
+  const res = await fetch(API_BASE + '/admin/settings/registration', {
+    method: 'PATCH', headers: getAuthHeaders(), body: JSON.stringify(payload),
+  });
+  const data = await handleResponse(res);
   invalidateAdminCache('dashboard', 'events');
-  return {
-    success: true,
-    data: {
-      registrationOpen: nextOpen,
-      closureMessage: payload.closureMessage || getFallbackClosureMsg(),
-      updatedBy: 'Admin',
-      updatedAt: new Date().toISOString(),
-    },
-  };
+  return data;
 };
 
-// ─── Load summary and public metadata only ───────────────────────────
 export const prefetchAdminData = () => {
   Promise.allSettled([
     getDashboardStats(),

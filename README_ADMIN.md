@@ -23,7 +23,7 @@ Designed with a blueprint/circuit cyber aesthetic matching the Srijan visual ide
 
 ## Admin authentication
 
-Only an active super_admin with a configured authenticator can sign in. Follow [secure setup](SECURITY_AUDIT.md). There is no public bootstrap endpoint.
+Only the active super_admin matching ADMIN_EMAIL can sign in. Configure ADMIN_PASSWORD_HASH with a bcrypt hash on the server. Follow [secure setup](SECURITY_AUDIT.md). There is no public bootstrap endpoint.
 
 ## 📁 File Structure
 
@@ -46,7 +46,7 @@ Srijan-2026/
 │   │   │       └── ConfirmDialog.jsx <-- Accessible confirmation modal for destructive actions
 │   │   ├── pages/
 │   │   │   └── admin/
-│   │   │       ├── AdminLogin.jsx    <-- Email, password and authenticator login
+│   │   │       ├── AdminLogin.jsx    <-- Email and password login
 │   │   │       ├── DashboardPage.jsx <-- KPI metrics, Recharts charts, recent registrations
 │   │   │       ├── RegistrationsPage.jsx <-- Main table, event tabs, bulk actions, inline status
 │   │   │       ├── EventManagementPage.jsx <-- Date, venue, prize pool, team size, deadline editor
