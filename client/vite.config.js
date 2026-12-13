@@ -4,7 +4,28 @@ import react from '@vitejs/plugin-react';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const publicNames = new Set(['VITE_API_URL','VITE_BACKEND_URL','VITE_TURNSTILE_SITE_KEY']);
+  const publicNames = new Set([
+    'VITE_API_URL',
+    'VITE_BACKEND_URL',
+    'VITE_TURNSTILE_SITE_KEY',
+    // Verified non-sensitive Vercel system environment variables
+    'VITE_VERCEL_ENV',
+    'VITE_VERCEL_TARGET_ENV',
+    'VITE_VERCEL_URL',
+    'VITE_VERCEL_BRANCH_URL',
+    'VITE_VERCEL_PROJECT_PRODUCTION_URL',
+    'VITE_VERCEL_REGION',
+    'VITE_VERCEL_GIT_PROVIDER',
+    'VITE_VERCEL_GIT_REPO_SLUG',
+    'VITE_VERCEL_GIT_REPO_OWNER',
+    'VITE_VERCEL_GIT_REPO_ID',
+    'VITE_VERCEL_GIT_COMMIT_REF',
+    'VITE_VERCEL_GIT_COMMIT_SHA',
+    'VITE_VERCEL_GIT_COMMIT_MESSAGE',
+    'VITE_VERCEL_GIT_COMMIT_AUTHOR_LOGIN',
+    'VITE_VERCEL_GIT_COMMIT_AUTHOR_NAME',
+    'VITE_VERCEL_GIT_PULL_REQUEST_ID',
+  ]);
   if (mode === 'production') {
     for (const [name, value] of Object.entries(env)) {
       if (!name.startsWith('VITE_')) continue;
