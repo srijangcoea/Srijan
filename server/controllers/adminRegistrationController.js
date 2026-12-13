@@ -52,7 +52,7 @@ export const updateRegistrationStatus = async (req, res) => {
       data: reg,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };
 
@@ -94,7 +94,7 @@ export const bulkUpdateStatus = async (req, res) => {
       modifiedCount: result.modifiedCount,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };
 
@@ -125,7 +125,7 @@ export const bulkDeleteRegistrations = async (req, res) => {
       deletedCount: result.deletedCount,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };
 
@@ -224,6 +224,6 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };

@@ -1,3 +1,4 @@
+import { literalSearch } from '../middleware/security.js';
 import { Attendance } from '../models/Attendance.js';
 import { Registration } from '../models/Registration.js';
 import { ActivityLog } from '../models/ActivityLog.js';
@@ -59,7 +60,7 @@ export const markAttendance = async (req, res) => {
       data: attendance,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };
 
@@ -77,7 +78,7 @@ export const getAttendance = async (req, res) => {
     }
 
     if (search?.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = literalSearch(search.trim());
       filter.$or = [
         { registrationId: regex },
         { participantName: regex },
@@ -90,7 +91,7 @@ export const getAttendance = async (req, res) => {
 
     res.status(200).json({ success: true, count: records.length, data: records });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };
 
@@ -113,6 +114,6 @@ export const getAttendanceStats = async (req, res) => {
 
     res.status(200).json({ success: true, data: stats });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 };

@@ -83,155 +83,38 @@ CREATE INDEX IF NOT EXISTS idx_activity_created_at ON public.admin_activity_log(
 -- ============================================================================
 -- 4. SECURITY & ROW LEVEL SECURITY (RLS) POLICIES
 -- ============================================================================
+BEGIN;
+REVOKE ALL ON TABLE public.admins, public.registrations, public.attendance,
+  public.admin_activity_log FROM PUBLIC, anon, authenticated;
 ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admins FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS deny_browser ON public.admins;
+CREATE POLICY deny_browser ON public.admins AS RESTRICTIVE FOR ALL
+  TO anon, authenticated USING (false) WITH CHECK (false);
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.registrations FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS deny_browser ON public.registrations;
+CREATE POLICY deny_browser ON public.registrations AS RESTRICTIVE FOR ALL
+  TO anon, authenticated USING (false) WITH CHECK (false);
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.attendance FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS deny_browser ON public.attendance;
+CREATE POLICY deny_browser ON public.attendance AS RESTRICTIVE FOR ALL
+  TO anon, authenticated USING (false) WITH CHECK (false);
 ALTER TABLE public.admin_activity_log ENABLE ROW LEVEL SECURITY;
-
--- Helper function: Check if current auth user is an active admin
-CREATE OR REPLACE FUNCTION public.is_admin()
-RETURNS BOOLEAN AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.admins
-    WHERE id = auth.uid() AND is_active = true
-  );
-$$ LANGUAGE sql SECURITY DEFINER;
-
--- Helper function: Check if current auth user is super_admin
-CREATE OR REPLACE FUNCTION public.is_super_admin()
-RETURNS BOOLEAN AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.admins
-    WHERE id = auth.uid() AND role = 'super_admin' AND is_active = true
-  );
-$$ LANGUAGE sql SECURITY DEFINER;
-
--- Helper function: Get current user assigned event code
-CREATE OR REPLACE FUNCTION public.get_admin_event()
-RETURNS TEXT AS $$
-  SELECT assigned_event_code FROM public.admins
-  WHERE id = auth.uid() AND is_active = true;
-$$ LANGUAGE sql SECURITY DEFINER;
-
--- ----------------------------------------------------------------------------
--- POLICIES FOR: registrations
--- ----------------------------------------------------------------------------
--- 1. Public can ONLY insert new registrations (cannot read, update or delete)
-CREATE POLICY "Public insert only policy"
-ON public.registrations
-FOR INSERT
-TO anon, authenticated
-WITH CHECK (true);
-
--- 2. Super Admins can select, update, and delete ALL registrations
-CREATE POLICY "Super admin full access on registrations"
-ON public.registrations
-FOR ALL
-TO authenticated
-USING (public.is_super_admin())
-WITH CHECK (public.is_super_admin());
-
--- 3. Event Coordinators can SELECT registrations for their assigned event
-CREATE POLICY "Coordinator select assigned event registrations"
-ON public.registrations
-FOR SELECT
-TO authenticated
-USING (
-  public.is_admin() AND (
-    public.is_super_admin() OR event_code = public.get_admin_event()
-  )
-);
-
--- 4. Event Coordinators can UPDATE registrations for their assigned event
-CREATE POLICY "Coordinator update assigned event registrations"
-ON public.registrations
-FOR UPDATE
-TO authenticated
-USING (
-  public.is_admin() AND (
-    public.is_super_admin() OR event_code = public.get_admin_event()
-  )
-)
-WITH CHECK (
-  public.is_admin() AND (
-    public.is_super_admin() OR event_code = public.get_admin_event()
-  )
-);
-
--- ----------------------------------------------------------------------------
--- POLICIES FOR: attendance
--- ----------------------------------------------------------------------------
-CREATE POLICY "Super admin full access on attendance"
-ON public.attendance
-FOR ALL
-TO authenticated
-USING (public.is_super_admin())
-WITH CHECK (public.is_super_admin());
-
-CREATE POLICY "Coordinator manage assigned attendance"
-ON public.attendance
-FOR ALL
-TO authenticated
-USING (
-  public.is_admin() AND (
-    public.is_super_admin() OR EXISTS (
-      SELECT 1 FROM public.registrations r
-      WHERE r.registration_id = attendance.registration_id
-      AND r.event_code = public.get_admin_event()
-    )
-  )
-)
-WITH CHECK (
-  public.is_admin() AND (
-    public.is_super_admin() OR EXISTS (
-      SELECT 1 FROM public.registrations r
-      WHERE r.registration_id = attendance.registration_id
-      AND r.event_code = public.get_admin_event()
-    )
-  )
-);
-
--- ----------------------------------------------------------------------------
--- POLICIES FOR: admin_activity_log
--- ----------------------------------------------------------------------------
-CREATE POLICY "Admins can view activity logs"
-ON public.admin_activity_log
-FOR SELECT
-TO authenticated
-USING (public.is_admin());
-
-CREATE POLICY "Admins can record activity logs"
-ON public.admin_activity_log
-FOR INSERT
-TO authenticated
-WITH CHECK (public.is_admin());
-
--- ----------------------------------------------------------------------------
--- POLICIES FOR: admins
--- ----------------------------------------------------------------------------
-CREATE POLICY "Admins can view admin profiles"
-ON public.admins
-FOR SELECT
-TO authenticated
-USING (public.is_admin());
-
-CREATE POLICY "Super admins can manage admins"
-ON public.admins
-FOR ALL
-TO authenticated
-USING (public.is_super_admin())
-WITH CHECK (public.is_super_admin());
-
--- ============================================================================
--- 5. ADMIN SEED TEMPLATE
--- ============================================================================
--- Create the admin user in Supabase Auth Dashboard, then insert into public.admins:
--- INSERT INTO public.admins (id, user_id, email, name, role, assigned_event_code)
--- VALUES (
---   '<AUTH_USER_UUID_FROM_AUTH_USERS>',
---   '<ADMIN_USER_ID>',
---   '<ADMIN_EMAIL>',
---   'Srijan Super Admin',
---   'super_admin',
---   NULL
--- );
+ALTER TABLE public.admin_activity_log FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS deny_browser ON public.admin_activity_log;
+CREATE POLICY deny_browser ON public.admin_activity_log AS RESTRICTIVE FOR ALL
+  TO anon, authenticated USING (false) WITH CHECK (false);
+DO $$
+DECLARE fn regprocedure;
+BEGIN
+  FOREACH fn IN ARRAY ARRAY[to_regprocedure('public.is_admin()'),
+    to_regprocedure('public.is_super_admin()'), to_regprocedure('public.get_admin_event()')]
+  LOOP
+    IF fn IS NOT NULL THEN
+      EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', fn);
+    END IF;
+  END LOOP;
+END $$;
+COMMIT;

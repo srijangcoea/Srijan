@@ -13,7 +13,7 @@ const siteSettingsSchema = new mongoose.Schema(
     },
     registrationOpen: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     closureMessage: {
       type: String,

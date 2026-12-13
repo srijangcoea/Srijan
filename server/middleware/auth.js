@@ -1,14 +1,20 @@
+import { createHash, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { Admin } from '../models/Admin.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'srijan2026-admin-secret-key';
-const JWT_EXPIRES_IN = '7d';
+export const sessionHash = token => createHash('sha256').update(token).digest('hex');
+const secret = () => {
+  const key = process.env.JWT_SECRET;
+  if (!key || key.length < 32) throw new Error('JWT signing unavailable');
+  return key;
+};
+const claims = { issuer: 'srijan', audience: 'srijan-admin' };
 
 /**
  * Generate JWT token for an admin
  */
 export const generateToken = (adminId) => {
-  return jwt.sign({ id: adminId }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return jwt.sign({ id: adminId }, secret(), { ...claims, jwtid: randomUUID(), algorithm: 'HS256', expiresIn: '15m' });
 };
 
 /**
@@ -17,7 +23,7 @@ export const generateToken = (adminId) => {
 export const protect = async (req, res, next) => {
   let token;
 
-  if (req.headers.authorization?.startsWith('Bearer')) {
+  if (req.headers.authorization?.startsWith('Bearer ')) {
     token = req.headers.authorization.split(' ')[1];
   }
 
@@ -29,10 +35,11 @@ export const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const admin = await Admin.findById(decoded.id).select('-password');
+    const decoded = jwt.verify(token, secret(), { ...claims, algorithms: ['HS256'], maxAge: '15m' });
+    if (!decoded.exp || !/^[a-f0-9]{24}$/i.test(decoded.id)) throw new Error('Invalid claims');
+    const admin = await Admin.findById(decoded.id).select('-password +sessionHash');
 
-    if (!admin || !admin.isActive) {
+    if (!admin || !admin.isActive || admin.sessionHash !== sessionHash(token)) {
       return res.status(401).json({
         success: false,
         message: 'Admin account not found or deactivated.',

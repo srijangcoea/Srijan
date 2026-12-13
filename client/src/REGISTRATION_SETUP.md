@@ -14,7 +14,7 @@ client/src/
 ├── hooks/
 │   └── useRegistration.js       # Core state hook (team sizing, buffer preservation, submission lifecycle)
 ├── services/
-│   └── registrationService.js   # Storage layer (MongoDB / Supabase / Local storage duplicate check)
+│   └── registrationService.js   # Express registration client
 ├── utils/
 │   └── registrationSchema.js    # Dynamic Zod validation schema (unique email & 10-digit phone checks)
 └── pages/
@@ -23,20 +23,9 @@ client/src/
 
 ---
 
-## 🛠️ Environment Variables (.env)
+## Environment
 
-Add the following to your `client/.env`:
-
-```env
-# Express + MongoDB API Endpoint (Default)
-VITE_API_URL=http://localhost:5000/api
-
-# (Optional) Supabase Configuration if swapping storage layer
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
-```
-
----
+Set VITE_API_URL and VITE_TURNSTILE_SITE_KEY only. See [the security report](../../SECURITY_AUDIT.md). All database access goes through Express.
 
 ## 🗄️ Database Schemas
 
@@ -46,7 +35,9 @@ The backend model is configured in `server/models/Registration.js` with indexes:
 - `eventId` + `teamLeader.email` (indexed for instant duplicate prevention)
 - `participant` (solo events) / `teamLeader` + `members` array (team events)
 
-### 2. Supabase (PostgreSQL) SQL Schema
+The legacy SQL schema is disabled for browser access. Do not enable public table policies.
+
+## 2. Supabase (PostgreSQL) SQL Schema
 If using Supabase, run this script in your Supabase SQL Editor:
 
 ```sql

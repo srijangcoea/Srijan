@@ -1,9 +1,10 @@
 import 'dotenv/config';
+import { Registration } from './models/Registration.js';
 import express from 'express';
 import cors from 'cors';
 
 import { connectDB, checkDBConnection } from './config/db.js';
-import { ensureDefaultAdmin } from './controllers/adminController.js';
+import { firewall, apiLimit } from './middleware/security.js';
 import { syncEventsWithSeed } from './controllers/eventController.js';
 import { getOrCreateRegistrationSettings } from './controllers/settingsController.js';
 import eventRoutes from './routes/eventRoutes.js';
@@ -15,31 +16,33 @@ import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 const app = express();
 const PORT = process.env.PORT || 9000;
 
-// CORS setup
-const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:5173',
-  process.env.CLIENT_URL,
-  "https://srijan-zeta.vercel.app",
-].filter(Boolean);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, postman), allowed list, or any Vercel preview/prod deployment
-      const isVercelOrigin = origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
-      if (!origin || allowedOrigins.includes(origin) || isVercelOrigin || process.env.NODE_ENV !== 'production') {
-        callback(null, true);
-      } else {
-        callback(new Error('CORS not allowed for this origin'));
+app.disable('x-powered-by');
+app.set('query parser', 'simple');
+if (process.env.TRUSTED_PROXY) app.set('trust proxy', process.env.TRUSTED_PROXY);
+const origins = new Set(['https://srijan-zeta.vercel.app', process.env.CLIENT_URL]);
+if (process.env.NODE_ENV === 'development') {
+  origins.add('http://localhost:3000');
+  origins.add('http://localhost:5173');
+}
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    const area = /^\/api\/(admin|events|settings|registrations)\b/i.exec(req.path)?.[1];
+    res.on('finish', () => {
+      const route = req.route?.path;
+      if (req.admin || res.statusCode >= 400 || req.method !== 'GET') {
+        console.info(JSON.stringify({
+          at: new Date().toISOString(), method: req.method, area, route: route || 'unmatched',
+          status: res.statusCode, actor: req.admin?._id || null,
+        }));
       }
-    },
-    credentials: true,
-  })
-);
-
-// JSON body parser
-app.use(express.json());
+    });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Content-Type-Options', 'nosniff');
+  if (req.headers.origin && !origins.has(req.headers.origin)) return res.sendStatus(403);
+  next();
+});
+app.use(cors({ origin: true }), apiLimit, express.json({ limit: '32kb', inflate: false }), firewall);
 
 let initialized = false;
 let initPromise = null;
@@ -49,8 +52,13 @@ const ensureInitialized = async () => {
     initPromise = (async () => {
       const connected = checkDBConnection() ? true : await connectDB();
       if (connected && !initialized) {
+        const indexes = await Registration.collection.indexes();
+        const unique = indexes.some(i => i.unique && i.name === 'unique_event_participants' &&
+          i.key.eventId === 1 && i.key.participantEmails === 1 && Object.keys(i.key).length === 2 &&
+          i.partialFilterExpression?.participantEmails?.$exists === true && Object.keys(i.partialFilterExpression).length === 1);
+        if (!unique || !indexes.some(i => i.unique && i.key.registrationId === 1 &&
+            Object.keys(i.key).length === 1 && !i.partialFilterExpression)) throw new Error('Registration indexes required');
         await Promise.all([
-          ensureDefaultAdmin(),
           syncEventsWithSeed(),
           getOrCreateRegistrationSettings(),
         ]);
@@ -66,8 +74,11 @@ const ensureInitialized = async () => {
 // Ensure DB & seed sync for both standalone and serverless deployments
 app.use(async (req, res, next) => {
   if (req.path === '/api/health') return next();
-  await ensureInitialized();
-  next();
+  try {
+    await ensureInitialized();
+    if (!checkDBConnection()) return res.status(503).json({ success: false, message: 'Unavailable' });
+    next();
+  } catch (error) { next(error); }
 });
 
 // Health check endpoint
@@ -75,7 +86,6 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'online',
     fest: 'SRIJAN 2026',
-    databaseConnected: checkDBConnection(),
   });
 });
 
@@ -103,7 +113,7 @@ const startServer = async () => {
   }
 };
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   startServer();
 }
 

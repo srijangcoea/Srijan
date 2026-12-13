@@ -42,3 +42,9 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+*.pem
+*.key
+*.p12
+*.pfx
+.vercel/

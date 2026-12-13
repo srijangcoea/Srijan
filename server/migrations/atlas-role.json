@@ -1,0 +1,103 @@
+{
+  "roleName": "srijanApplication",
+  "inheritedRoles": [],
+  "actions": [
+    {
+      "action": "FIND",
+      "resources": [
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "admins"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "registrations"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "sitesettings"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "attendances"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "events"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "activitylogs"
+        }
+      ]
+    },
+    {
+      "action": "INSERT",
+      "resources": [
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "registrations"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "sitesettings"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "attendances"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "events"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "activitylogs"
+        }
+      ]
+    },
+    {
+      "action": "UPDATE",
+      "resources": [
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "admins"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "registrations"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "sitesettings"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "attendances"
+        },
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "events"
+        }
+      ]
+    },
+    {
+      "action": "REMOVE",
+      "resources": [
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "registrations"
+        }
+      ]
+    },
+    {
+      "action": "LIST_INDEXES",
+      "resources": [
+        {
+          "db": "REPLACE_WITH_APP_DB",
+          "collection": "registrations"
+        }
+      ]
+    }
+  ]
+}

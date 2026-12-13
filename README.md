@@ -73,54 +73,9 @@ Srijan/
 
 ---
 
-## 🍃 MongoDB Atlas Setup Guide (Step-by-Step)
+## Secure setup
 
-Follow these steps to connect your MongoDB Atlas cloud database:
-
-### 1. Create a MongoDB Atlas Account & Cluster
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and sign in or create a free account.
-2. Click **"Build a Database"** and select the **M0 Free** shared tier.
-3. Choose your preferred cloud provider and region (e.g., AWS / Mumbai `ap-south-1` or closest to you).
-4. Click **"Create Deployment"**.
-
-### 2. Create a Database User
-1. Under **Security** in the left sidebar, click **"Database Access"**.
-2. Click **"Add New Database User"**.
-3. Authentication Method: **Password**.
-4. Set a Username (e.g. `srijan_admin`) and a secure Password.
-5. Under Database User Privileges, select **"Read and write to any database"**.
-6. Click **"Add User"**.
-
-### 3. Configure IP Access (Network Access)
-1. Under **Security** in the left sidebar, click **"Network Access"**.
-2. Click **"Add IP Address"**.
-3. For development or cloud deployment, click **"Allow Access From Anywhere"** (`0.0.0.0/0`) or enter your current IP.
-4. Click **"Confirm"**.
-
-### 4. Obtain the Connection String
-1. Under **Deployment** in the left sidebar, click **"Database"**.
-2. Click the **"Connect"** button on your cluster.
-3. Choose **"Drivers"** (Node.js).
-4. Copy the connection string. It looks like:
-   ```
-   mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority
-   ```
-5. Append your database name before the `?` query string (e.g. `/srijan_db`):
-   ```
-   mongodb+srv://srijan_admin:YourPassword123@cluster0.abcde.mongodb.net/srijan_db?retryWrites=true&w=majority
-   ```
-
-### 5. Add MONGO_URI to `server/.env`
-1. Open `server/.env` in your editor.
-2. Paste your connection string:
-   ```env
-   PORT=5000
-   CLIENT_URL=http://localhost:3000
-   MONGO_URI=mongodb+srv://srijan_admin:YourPassword123@cluster0.abcde.mongodb.net/srijan_db?retryWrites=true&w=majority
-   ```
-3. Save the file.
-
----
+Follow [the security report](SECURITY_AUDIT.md) before starting the API. Use a separate migration identity and a restricted application identity. Never allow unrestricted network access.
 
 ## 🏃 Running the Full MERN Stack
 
@@ -143,18 +98,9 @@ npm run dev
 
 ---
 
-## 🔌 API Endpoints
+## API authorization
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Health status and DB connection status |
-| `GET` | `/api/events` | List all available events |
-| `GET` | `/api/events/:id` | Get single event by slug or ID |
-| `POST` | `/api/registrations` | Register individual participant or Hackathon team |
-| `GET` | `/api/registrations/:registrationId` | Query registration by unique ID |
-| `GET` | `/api/registrations` | Admin query endpoint (supports `?eventId=`, `?search=`, `?type=`) |
-
----
+See [the endpoint inventory and deployment prerequisites](SECURITY_AUDIT.md).
 
 ## 📋 Registration ID Formats
 Generated safely and sequentially by the backend:

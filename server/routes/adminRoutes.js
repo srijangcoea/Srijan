@@ -1,5 +1,6 @@
+import { loginLimit } from '../middleware/security.js';
 import express from 'express';
-import { loginAdmin, getAdminProfile, seedAdmin } from '../controllers/adminController.js';
+import { loginAdmin, logoutAdmin, getAdminProfile } from '../controllers/adminController.js';
 import {
   updateRegistrationStatus,
   bulkUpdateStatus,
@@ -18,12 +19,12 @@ import { protect, superAdminOnly } from '../middleware/auth.js';
 const router = express.Router();
 
 // ─── Public ────────────────────────────────────────────
-router.post('/login', loginAdmin);
-router.post('/seed', seedAdmin);                    // Run once to create default admin
+router.post('/login', loginLimit, loginAdmin);
 
 // ─── Protected (requires JWT) ──────────────────────────
-router.use(protect);
+router.use(protect, superAdminOnly);
 
+router.post('/logout', logoutAdmin);
 router.get('/me', getAdminProfile);
 
 // Dashboard
@@ -66,7 +67,7 @@ router.get('/activity-log', async (req, res) => {
       data: logs,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Request failed.' });
   }
 });
 

@@ -23,7 +23,7 @@ const adminSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: 6,
+      minlength: 14,
     },
     // 'super_admin' can manage all events; 'coordinator' restricted to assigned events
     role: {
@@ -41,6 +41,8 @@ const adminSchema = new mongoose.Schema(
       default: true,
     },
     lastLogin: Date,
+    sessionHash: { type: String, select: false },
+    lastOtpStep: { type: Number, select: false },
   },
   { timestamps: true }
 );
@@ -62,6 +64,8 @@ adminSchema.methods.comparePassword = async function (candidatePassword) {
 adminSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.sessionHash;
+  delete obj.lastOtpStep;
   return obj;
 };
 

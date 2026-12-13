@@ -17,15 +17,13 @@ Designed with a blueprint/circuit cyber aesthetic matching the Srijan visual ide
 - **Data Export**: `xlsx` + `file-saver` (Excel `.xlsx` and Comma-Separated `.csv`)
 - **Backend Architecture**: Decoupled service layer (`services/adminService.js`) supporting:
   - **Option A**: Express.js + MongoDB backend (Included and running on port 9000)
-  - **Option B**: Supabase PostgreSQL with Row Level Security (RLS) (Schema provided in `supabase_schema.sql`)
+  - The legacy Supabase schema denies browser access.
 
 ---
 
-## 🔐 Admin Authentication
+## Admin authentication
 
-Admin access uses the configured admin **Email** and **Password** on the backend (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). No default credentials or setup hints are exposed in the frontend UI.
-
----
+Only an active super_admin with a configured authenticator can sign in. Follow [secure setup](SECURITY_AUDIT.md). There is no public bootstrap endpoint.
 
 ## 📁 File Structure
 
@@ -48,7 +46,7 @@ Srijan-2026/
 │   │   │       └── ConfirmDialog.jsx <-- Accessible confirmation modal for destructive actions
 │   │   ├── pages/
 │   │   │   └── admin/
-│   │   │       ├── AdminLogin.jsx    <-- Supabase / JWT email & password authentication
+│   │   │       ├── AdminLogin.jsx    <-- Email, password and authenticator login
 │   │   │       ├── DashboardPage.jsx <-- KPI metrics, Recharts charts, recent registrations
 │   │   │       ├── RegistrationsPage.jsx <-- Main table, event tabs, bulk actions, inline status
 │   │   │       ├── EventManagementPage.jsx <-- Date, venue, prize pool, team size, deadline editor
@@ -56,13 +54,13 @@ Srijan-2026/
 │   │   │       ├── ExportPage.jsx    <-- Excel / CSV export center
 │   │   │       └── ActivityLogPage.jsx<-- Immutable administrative audit log
 │   │   ├── services/
-│   │   │   └── adminService.js       <-- Centralized API and Supabase abstraction layer
+│   │   │   └── adminService.js       <-- Authenticated Express API client
 │   │   ├── contexts/
 │   │   │   └── AuthContext.jsx       <-- Admin auth state management
 │   │   └── App.jsx                   <-- Configured route tree
 └── server/
     ├── controllers/
-    │   ├── adminController.js         <-- Login, seed, and profile controllers
+    │   ├── adminController.js         <-- Login, logout, and profile controllers
     │   ├── adminRegistrationController.js <-- Status updates, bulk actions, KPI calculations
     │   ├── attendanceController.js    <-- Check-in recording & stats
     │   └── eventController.js         <-- Event configuration updates
@@ -127,46 +125,6 @@ Srijan-2026/
 
 ---
 
-## 🛡️ Supabase Database & Security Setup
+## Setup
 
-If using Supabase as your primary backend database:
-
-1. Open your **Supabase Dashboard** -> **SQL Editor**.
-2. Copy and execute the contents of [`supabase_schema.sql`](./supabase_schema.sql).
-3. The SQL script creates:
-   - `admins` table with role support:
-     - `super_admin`: Full access to all events and admin management.
-     - `coordinator`: Restricted by Row Level Security (RLS) to their `assigned_event_code`.
-   - `registrations` table with JSONB `leader` and `members` array.
-   - `attendance` table linked to registrations.
-   - `admin_activity_log` table for audit recording.
-   - High-performance indexes on `registration_id`, `event_code`, `status`, and timestamps.
-   - Strict Row Level Security policies:
-     - **Public**: Can only `INSERT` into `registrations`.
-     - **Admins**: Can `SELECT`, `UPDATE`, `DELETE` according to their role.
-
----
-
-## ⚡ Quick Start & Run Locally
-
-### 1. Start the Backend API (Port 9000)
-```bash
-cd server
-npm install
-npm run dev
-```
-
-### 2. Start the Frontend Client (Port 5173)
-```bash
-cd client
-npm install
-npm run dev
-```
-
-### 3. Log In to Admin Panel
-Open your browser to:
-```text
-http://localhost:5173/admin/login
-```
-Enter your configured admin **Email** and **Password**, then press **Sign In** to access the dashboard.
-Keyboard shortcut: Press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere in the admin console to open the quick navigation Command Palette.
+Follow [the security report](SECURITY_AUDIT.md) for database policy, environment variables, login requirements and tests.

@@ -15,4 +15,8 @@ export const formatApiBase = (url) => {
   return clean.endsWith('/api') ? clean : `${clean}/api`;
 };
 
+if (!isDev && !/^\/(?!\/)/.test(rawApiUrl) && !rawApiUrl.startsWith('https://')) {
+  throw new Error('Production API requires HTTPS');
+}
+
 export const API_BASE_URL = formatApiBase(rawApiUrl);

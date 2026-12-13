@@ -12,7 +12,7 @@ export const getOrCreateRegistrationSettings = async () => {
   if (!checkDBConnection()) {
     return {
       key: SETTINGS_KEY,
-      registrationOpen: true,
+      registrationOpen: false,
       closureMessage: DEFAULT_CLOSURE_MESSAGE,
       updatedAt: new Date().toISOString(),
     };
@@ -22,7 +22,7 @@ export const getOrCreateRegistrationSettings = async () => {
   if (!settings) {
     const created = await SiteSettings.create({
       key: SETTINGS_KEY,
-      registrationOpen: true,
+      registrationOpen: false,
       closureMessage: DEFAULT_CLOSURE_MESSAGE,
     });
     settings = created.toObject();
@@ -45,9 +45,8 @@ export const getRegistrationSettings = async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: {
-        registrationOpen: settings.registrationOpen !== false,
+        registrationOpen: settings.registrationOpen === true,
         closureMessage: settings.closureMessage || DEFAULT_CLOSURE_MESSAGE,
-        updatedBy: settings.updatedBy || null,
         updatedAt: settings.updatedAt || null,
       },
     });
@@ -92,11 +91,6 @@ export const updateRegistrationSettings = async (req, res, next) => {
       { upsert: true, new: true, runValidators: true }
     ).lean();
 
-    // When opening registrations globally, ensure all events are also open
-    if (registrationOpen === true) {
-      await Event.updateMany({}, { $set: { registrationOpen: true } });
-    }
-
     const actionLabel =
       typeof registrationOpen === 'boolean'
         ? registrationOpen
@@ -114,7 +108,7 @@ export const updateRegistrationSettings = async (req, res, next) => {
         });
       }
     } catch (logErr) {
-      console.warn('ActivityLog warning:', logErr.message);
+      console.warn('Activity log write failed');
     }
 
     res.status(200).json({

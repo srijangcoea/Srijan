@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { adminLogin as apiLogin, getAdminProfile } from '../services/adminService.js';
+import { adminLogin as apiLogin, getAdminProfile, endSession, invalidateAdminCache } from '../services/adminService.js';
 
 const AuthContext = createContext(null);
 
@@ -13,16 +13,17 @@ export function AuthProvider({ children }) {
 
   // Check for existing session on mount
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(ADMIN_KEY);
+    invalidateAdminCache();
+    const token = sessionStorage.getItem(TOKEN_KEY);
     if (token) {
       getAdminProfile()
         .then((res) => {
           setAdmin(res.data);
-          localStorage.setItem(ADMIN_KEY, JSON.stringify(res.data));
         })
         .catch(() => {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(ADMIN_KEY);
+          sessionStorage.removeItem(TOKEN_KEY);
         })
         .finally(() => setLoading(false));
     } else {
@@ -30,12 +31,11 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email, password, otp) => {
     setError(null);
     try {
-      const res = await apiLogin(email, password);
-      localStorage.setItem(TOKEN_KEY, res.data.token);
-      localStorage.setItem(ADMIN_KEY, JSON.stringify(res.data.admin));
+      const res = await apiLogin(email, password, otp);
+      sessionStorage.setItem(TOKEN_KEY, res.data.token);
       setAdmin(res.data.admin);
       return res;
     } catch (err) {
@@ -45,10 +45,21 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(ADMIN_KEY);
+    endSession().catch(() => {});
+    sessionStorage.removeItem(TOKEN_KEY);
+    invalidateAdminCache();
     setAdmin(null);
   }, []);
+
+  useEffect(() => {
+    if (!admin) return;
+    try {
+      const payload = sessionStorage.getItem(TOKEN_KEY).split('.')[1];
+      const { exp } = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      const timer = setTimeout(logout, Math.max(0, exp * 1000 - Date.now()));
+      return () => clearTimeout(timer);
+    } catch { logout(); }
+  }, [admin, logout]);
 
   const value = {
     admin,

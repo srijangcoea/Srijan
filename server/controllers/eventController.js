@@ -40,7 +40,7 @@ export const syncEventsWithSeed = async () => {
     );
     console.log('🌱 [MongoDB] Synced 8 Srijan 2026 events in database.');
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Event sync warning:', err.message);
+    console.warn('⚠️ [MongoDB] Event sync warning:', 'sync failed');
   }
 };
 
@@ -126,7 +126,14 @@ export const getEventById = async (req, res, next) => {
 export const updateEvent = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const allowed = ['date','venue','prizePool','registrationDeadline','registrationOpen','minTeamSize','maxTeamSize'];
+    const updates = Object.fromEntries(Object.entries(req.body).filter(([k]) => allowed.includes(k)));
+    if (!Object.keys(updates).length || Object.entries(updates).some(([k,v]) =>
+      k === 'registrationOpen' ? typeof v !== 'boolean' :
+      k.endsWith('TeamSize') ? !Number.isInteger(v) || v < 1 || v > 31 :
+      typeof v !== 'string' && !(k === 'registrationDeadline' && v === null))) {
+      return res.status(400).json({ success: false, message: 'Invalid event fields.' });
+    }
 
     if (!checkDBConnection()) {
       return res.status(200).json({
@@ -143,7 +150,7 @@ export const updateEvent = async (req, res, next) => {
       query.$or.push({ _id: id });
     }
 
-    const updated = await Event.findOneAndUpdate(query, updates, { new: true, runValidators: true });
+    const updated = await Event.findOneAndUpdate(query, { $set: updates }, { new: true, runValidators: true });
     if (!updated) {
       return res.status(404).json({ success: false, message: `Event "${id}" not found.` });
     }

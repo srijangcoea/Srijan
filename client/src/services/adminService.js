@@ -1,6 +1,6 @@
 /**
  * SRIJAN 2026 ADMIN — SERVICE LAYER
- * Centralized API calls with in-memory + sessionStorage SWR caching,
+ * Centralized API calls with in-memory SWR caching,
  * request deduplication, and instant cache invalidation on mutations.
  * ============================================================================
  */
@@ -9,7 +9,7 @@ import { events as defaultEvents } from '../data/events.js';
 import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('srijan_admin_token');
+  const token = sessionStorage.getItem('srijan_admin_token');
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -39,44 +39,19 @@ const IN_FLIGHT = new Map();
 const CACHE_PREFIX = 'srijan_adm_v1_';
 const DEFAULT_TTL_MS = 20_000; // Fresh window: 20s
 
-function readSession(key) {
-  try {
-    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-function writeSession(key, entry) {
-  try {
-    sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
-  } catch {
-    // Ignore quota errors
-  }
-}
-
 export function getCachedData(key) {
-  const mem = MEMORY_CACHE.get(key);
-  if (mem) return mem.data;
-  const sess = readSession(key);
-  if (sess) {
-    MEMORY_CACHE.set(key, sess);
-    return sess.data;
-  }
-  return null;
+  return MEMORY_CACHE.get(key)?.data ?? null;
 }
 
 function setCachedData(key, data) {
   const entry = { data, ts: Date.now() };
   MEMORY_CACHE.set(key, entry);
-  writeSession(key, entry);
 }
 
 export function invalidateAdminCache(...keys) {
   if (keys.length === 0) {
     MEMORY_CACHE.clear();
+    IN_FLIGHT.clear();
     try {
       Object.keys(sessionStorage).forEach((k) => {
         if (k.startsWith(CACHE_PREFIX)) sessionStorage.removeItem(k);
@@ -97,7 +72,7 @@ export function invalidateAdminCache(...keys) {
 }
 
 async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS } = {}) {
-  const existing = MEMORY_CACHE.get(key) || readSession(key);
+  const existing = MEMORY_CACHE.get(key);
   if (!force && existing && Date.now() - existing.ts < ttl) {
     MEMORY_CACHE.set(key, existing);
     return existing.data;
@@ -109,11 +84,11 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 
   const promise = fetcher()
     .then((res) => {
-      setCachedData(key, res);
+      if (IN_FLIGHT.get(key) === promise) setCachedData(key, res);
       return res;
     })
     .finally(() => {
-      IN_FLIGHT.delete(key);
+      if (IN_FLIGHT.get(key) === promise) IN_FLIGHT.delete(key);
     });
 
   IN_FLIGHT.set(key, promise);
@@ -121,20 +96,24 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 }
 
 // ─── Auth ──────────────────────────────────────────────
-export const adminLogin = async (email, password) => {
+export const adminLogin = async (email, password, otp) => {
   invalidateAdminCache();
   let res;
   try {
     res = await fetch(`${API_BASE}/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, otp }),
     });
   } catch {
     throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);
   }
   return handleResponse(res);
 };
+
+export const endSession = () => fetch(API_BASE + '/admin/logout', {
+  method: 'POST', headers: getAuthHeaders(), body: '{}', keepalive: true,
+});
 
 export const getAdminProfile = async () => {
   const res = await fetch(`${API_BASE}/admin/me`, {
@@ -354,7 +333,10 @@ export const updateAdminEvent = async (id, data) => {
   const res = await fetch(`${API_BASE}/events/${id}`, {
     method: 'PATCH',
     headers: getAuthHeaders(),
-    body: JSON.stringify(data),
+    body: JSON.stringify(Object.fromEntries(
+      ['date','venue','prizePool','registrationDeadline','registrationOpen','minTeamSize','maxTeamSize']
+        .filter(key => key in data).map(key => [key, data[key]])
+    )),
   });
   const result = await handleResponse(res);
   const cachedEvents = getCachedData('events');

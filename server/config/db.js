@@ -1,24 +1,17 @@
 import mongoose from 'mongoose';
-import dns from 'dns';
-
-// Set public DNS servers to reliably resolve MongoDB Atlas SRV records on Windows/ISPs
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 export const connectDB = async () => {
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/Srijan';
-
+  const uri = process.env.MONGO_URI;
+  if (!uri || /[?&](?:(?:tls|ssl)=false|tlsInsecure=true|tlsAllowInvalid(?:Certificates|Hostnames)=true)/i.test(uri)) return false;
   try {
-    const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
+    await mongoose.connect(uri, {
+      tls: true, serverSelectionTimeoutMS: 5000, autoIndex: false, autoCreate: false,
     });
-    console.log(`✅ MongoDB Connected: ${conn.connection.host} | DB: ${conn.connection.name}`);
     return true;
-  } catch (error) {
-    console.error(`❌ MongoDB Connection Error: ${error.message}`);
+  } catch {
+    console.error('MongoDB connection failed');
     return false;
   }
 };
 
-export const checkDBConnection = () => {
-  return mongoose.connection.readyState === 1;
-};
+export const checkDBConnection = () => mongoose.connection.readyState === 1;

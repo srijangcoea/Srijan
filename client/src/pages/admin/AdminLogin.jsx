@@ -7,6 +7,7 @@ import goldenLogo from '../../assets/srijan-golden-logo-transparent.png';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,7 +25,7 @@ export default function AdminLogin() {
     setError('');
     setLoading(true);
     try {
-      await login(email.trim(), password);
+      await login(email.trim(), password, otp);
       notify.success('Welcome back!', 'Signed into Srijan Admin Console');
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
@@ -92,7 +93,7 @@ export default function AdminLogin() {
                   name="srijan_admin_pwd"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
+                  autoComplete="current-password"
                   readOnly
                   onFocus={(e) => e.target.removeAttribute('readonly')}
                   required
@@ -108,6 +109,12 @@ export default function AdminLogin() {
               </div>
             </div>
 
+            <label className="block text-sm text-white">
+              Authenticator code
+              <input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+                autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value)}
+                className="mt-2 w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3" />
+            </label>
             <button
               type="submit"
               disabled={loading}

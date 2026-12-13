@@ -1,4 +1,5 @@
 import React from 'react';
+import RegistrationChallenge from './RegistrationChallenge';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Terminal,
@@ -634,7 +635,7 @@ export default function RegistrationForm({ eventsList = [] }) {
               </div>
             )}
 
-            {/* PRIMARY SUBMIT BUTTON */}
+            <RegistrationChallenge submitting={isSubmitting} />
             <button
               type="submit"
               disabled={isSubmitting || !isSelectedEventOpen}

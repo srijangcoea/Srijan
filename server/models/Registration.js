@@ -52,6 +52,7 @@ const registrationSchema = new mongoose.Schema(
       uppercase: true,
       index: true,
     },
+    participantEmails: { type: [String], select: false, default: undefined },
     eventId: {
       type: String,
       required: [true, 'Event ID is required'],
@@ -129,5 +130,11 @@ const registrationSchema = new mongoose.Schema(
 registrationSchema.index({ eventId: 1, 'participant.email': 1 });
 registrationSchema.index({ eventId: 1, 'teamLeader.email': 1 });
 registrationSchema.index({ eventId: 1, 'members.email': 1 });
+
+// Historical documents remain untouched and are checked by the controller.
+registrationSchema.index({ eventId: 1, participantEmails: 1 }, {
+  name: 'unique_event_participants', unique: true,
+  partialFilterExpression: { participantEmails: { $exists: true } },
+});
 
 export const Registration = mongoose.model('Registration', registrationSchema);

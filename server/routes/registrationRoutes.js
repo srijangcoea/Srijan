@@ -1,3 +1,6 @@
+import { protect, superAdminOnly } from '../middleware/auth.js';
+import { verifyChallenge } from '../middleware/challenge.js';
+import { validateRegistration } from '../middleware/security.js';
 import express from 'express';
 import {
   createRegistration,
@@ -5,17 +8,15 @@ import {
   getAllRegistrations,
   getRegistrationStats,
   deleteRegistration,
-  checkRegistrationDuplicate,
 } from '../controllers/registrationController.js';
 import { registrationRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
 // Public registration creation with rate limiter
-router.post('/', registrationRateLimiter, createRegistration);
+router.post('/', registrationRateLimiter, validateRegistration, verifyChallenge, createRegistration);
 
-// Check duplicate email for event
-router.get('/check', checkRegistrationDuplicate);
+router.use(protect, superAdminOnly);
 
 // Admin stats summary
 router.get('/stats', getRegistrationStats);

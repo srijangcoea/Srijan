@@ -1,6 +1,6 @@
+import { literalSearch } from '../middleware/security.js';
 import { Registration } from '../models/Registration.js';
 import { Event } from '../models/Event.js';
-import { initialEvents } from '../data/seedData.js';
 import { generateRegistrationId } from '../utils/generateRegistrationId.js';
 import { checkDBConnection } from '../config/db.js';
 import { getOrCreateRegistrationSettings } from './settingsController.js';
@@ -66,21 +66,23 @@ const normalizePersonPhone = (phone) => {
   return clean;
 };
 
+class InputError extends Error {}
+
 const validatePerson = (p, role = 'Participant') => {
-  if (!p) throw new Error(`${role} information is required.`);
-  if (!p.name?.trim()) throw new Error(`${role} name is required.`);
+  if (!p) throw new InputError(`${role} information is required.`);
+  if (!p.name?.trim()) throw new InputError(`${role} name is required.`);
   if (!p.email?.trim() || !EMAIL_REGEX.test(p.email.trim())) {
-    throw new Error(`Valid email required for ${role.toLowerCase()}.`);
+    throw new InputError(`Valid email required for ${role.toLowerCase()}.`);
   }
   const cleanPhone = normalizePersonPhone(p.phone);
   if (!cleanPhone || !PHONE_REGEX.test(cleanPhone)) {
-    throw new Error(`Valid 10-digit Indian mobile number required for ${role.toLowerCase()}.`);
+    throw new InputError(`Valid 10-digit Indian mobile number required for ${role.toLowerCase()}.`);
   }
   p.phone = cleanPhone;
   if (!p.college?.trim()) p.college = 'Government College of Engineering, Amravati';
   if (!p.branch?.trim() && p.department?.trim()) p.branch = p.department;
-  if (!p.branch?.trim()) throw new Error(`${role} department is required.`);
-  if (!p.year?.trim()) throw new Error(`${role} year of study is required.`);
+  if (!p.branch?.trim()) throw new InputError(`${role} department is required.`);
+  if (!p.year?.trim()) throw new InputError(`${role} year of study is required.`);
 };
 
 /**
@@ -111,81 +113,6 @@ const formatRegistration = (reg) => {
 };
 
 /**
- * GET /api/registrations/check
- * Check if email is already registered for an event
- */
-export const checkRegistrationDuplicate = async (req, res, next) => {
-  try {
-    if (!checkDBConnection()) {
-      return res.status(503).json({ success: false, message: 'Database is not connected.' });
-    }
-
-    const { eventId, email } = req.query;
-    if (!eventId || !email) {
-      return res.status(400).json({ success: false, message: 'eventId and email query parameters are required.' });
-    }
-
-    const normEmail = email.trim().toLowerCase();
-    const cleanEventId = eventId.toLowerCase().trim();
-
-    // Find event
-    let event = await Event.findOne({
-      $or: [
-        { slug: cleanEventId },
-        { slug: `event-${cleanEventId}` },
-        { code: cleanEventId.toUpperCase() },
-      ],
-    }).lean();
-
-    if (!event) {
-      event = initialEvents.find(
-        (e) =>
-          e.slug === cleanEventId ||
-          e.slug === `event-${cleanEventId}` ||
-          (e.code && e.code.toUpperCase() === cleanEventId.toUpperCase())
-      );
-    }
-
-    const targetSlugs = event
-      ? [event.slug, event.slug.replace(/^event-/, ''), (event.code || '').toUpperCase()]
-      : [cleanEventId, `event-${cleanEventId}`, cleanEventId.toUpperCase()];
-
-    const existing = await Registration.findOne({
-      $and: [
-        {
-          $or: [
-            { eventId: { $in: targetSlugs } },
-            { eventCode: (event?.code || cleanEventId).toUpperCase() },
-          ],
-        },
-        {
-          $or: [
-            { 'participant.email': normEmail },
-            { 'teamLeader.email': normEmail },
-            { 'members.email': normEmail },
-          ],
-        },
-      ],
-    }).lean();
-
-    if (existing) {
-      return res.status(200).json({
-        success: true,
-        isDuplicate: true,
-        message: `Email "${normEmail}" is already registered for this competition (ID: ${existing.registrationId}).`,
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      isDuplicate: false,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
  * POST /api/registrations
  * Create individual or team registration in MongoDB Atlas
  */
@@ -200,7 +127,7 @@ export const createRegistration = async (req, res, next) => {
 
     // Block API submissions when global registration is closed
     const regSettings = await getOrCreateRegistrationSettings();
-    if (regSettings && regSettings.registrationOpen === false) {
+    if (regSettings?.registrationOpen !== true) {
       return res.status(403).json({
         success: false,
         registrationClosed: true,
@@ -224,26 +151,18 @@ export const createRegistration = async (req, res, next) => {
 
     // Find Event definition (prefer exact slug match before code fallback)
     const cleanEventId = String(eventId).trim().toLowerCase();
-    let event =
+    const event =
       (await Event.findOne({
         $or: [{ slug: cleanEventId }, { slug: `event-${cleanEventId}` }],
       }).lean()) ||
       (await Event.findOne({ code: cleanEventId.toUpperCase() }).lean());
 
     if (!event) {
-      event = initialEvents.find(
-        (e) =>
-          e.slug === cleanEventId ||
-          e.slug === `event-${cleanEventId}` ||
-          (e.code && e.code.toUpperCase() === cleanEventId.toUpperCase())
-      );
-    }
-
-    if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
 
-    if (event.registrationOpen === false) {
+    if (event.registrationOpen !== true ||
+        (event.registrationDeadline && !(Date.now() < new Date(event.registrationDeadline).getTime()))) {
       return res.status(403).json({
         success: false,
         registrationClosed: true,
@@ -257,11 +176,10 @@ export const createRegistration = async (req, res, next) => {
 
     const teamMembersList = Array.isArray(members) ? members : [];
     const effectiveLeader = teamLeader || participant;
-    const isTeam =
-      event.registrationType === 'team' ||
-      registrationType === 'team' ||
-      teamMembersList.length > 0 ||
-      Boolean(teamName?.trim());
+    const isTeam = registrationType === 'team';
+    if (!isTeam && (event.registrationType === 'team' || event.minTeamSize > 1)) {
+      return res.status(400).json({ success: false, message: 'Team registration required.' });
+    }
     const eventCode = (event.code || getEventCodeFromSlug(event.slug)).toUpperCase();
     const eventMatchQuery = {
       $or: [
@@ -334,14 +252,15 @@ export const createRegistration = async (req, res, next) => {
       if (existing) {
         return res.status(409).json({
           success: false,
-          message: `A participant is already registered for ${event.name} (Registration ID: ${existing.registrationId}).`,
+          message: 'Registration conflict.',
         });
       }
 
       const registrationId = await generateRegistrationId(eventCode);
 
-      const newRegistration = await Registration.create({
+      await Registration.create({
         registrationId,
+        participantEmails: allEmails,
         eventId: event.slug,
         eventCode,
         eventName: event.name,
@@ -371,7 +290,7 @@ export const createRegistration = async (req, res, next) => {
       return res.status(201).json({
         success: true,
         message: 'Registration successful!',
-        data: formatRegistration(newRegistration.toObject()),
+        data: { registrationId },
       });
     } else {
       // Validate Individual
@@ -395,14 +314,15 @@ export const createRegistration = async (req, res, next) => {
       if (existing) {
         return res.status(409).json({
           success: false,
-          message: `Email "${email}" is already registered for ${event.name} (Registration ID: ${existing.registrationId}).`,
+          message: 'Registration conflict.',
         });
       }
 
       const registrationId = await generateRegistrationId(eventCode);
 
-      const newRegistration = await Registration.create({
+      await Registration.create({
         registrationId,
+        participantEmails: [email],
         eventId: event.slug,
         eventCode,
         eventName: event.name,
@@ -424,11 +344,11 @@ export const createRegistration = async (req, res, next) => {
       return res.status(201).json({
         success: true,
         message: 'Registration successful!',
-        data: formatRegistration(newRegistration.toObject()),
+        data: { registrationId },
       });
     }
   } catch (error) {
-    if (error.name === 'ValidationError') {
+    if (error instanceof InputError) {
       return res.status(400).json({ success: false, message: error.message });
     }
     next(error);
@@ -464,7 +384,7 @@ export const getAllRegistrations = async (req, res, next) => {
 
     if (search && search.trim()) {
       const term = search.trim();
-      const regex = new RegExp(term, 'i');
+      const regex = literalSearch(term);
       const searchConditions = [
         { registrationId: regex },
         { eventName: regex },
