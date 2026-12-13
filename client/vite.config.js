@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
     'VITE_BACKEND_URL',
     'VITE_TURNSTILE_SITE_KEY',
     // Verified non-sensitive Vercel system environment variables
+    'VITE_VERCEL',
     'VITE_VERCEL_ENV',
     'VITE_VERCEL_TARGET_ENV',
     'VITE_VERCEL_URL',
@@ -21,6 +22,7 @@ export default defineConfig(({ mode }) => {
     'VITE_VERCEL_GIT_REPO_ID',
     'VITE_VERCEL_GIT_COMMIT_REF',
     'VITE_VERCEL_GIT_COMMIT_SHA',
+    'VITE_VERCEL_GIT_PREVIOUS_SHA',
     'VITE_VERCEL_GIT_COMMIT_MESSAGE',
     'VITE_VERCEL_GIT_COMMIT_AUTHOR_LOGIN',
     'VITE_VERCEL_GIT_COMMIT_AUTHOR_NAME',
