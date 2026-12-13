@@ -1,5 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHmac, randomBytes } from 'node:crypto';
 
+const logKey = randomBytes(32);
+const pseudonym = value => createHmac('sha256', logKey).update(value).digest('hex').slice(0, 20);
 const counters = new Map();
 function alert(kind, now) {
   const current = counters.get(kind);
@@ -34,6 +36,8 @@ export function monitor(req, res, next) {
     if (!req.admin && status < 400 && req.method === 'GET') return;
     if (process.env.NODE_ENV !== 'test') {
       console.info(JSON.stringify({ time: new Date().toISOString(), kind, requestId,
+        source: pseudonym(req.ip || 'unknown'),
+        created: res.locals.createdRegistration ? pseudonym(res.locals.createdRegistration) : undefined,
         area, route, method: req.method, status, actor: req.admin?._id || null }));
       if (status >= 400) alert(kind, Date.now());
     }

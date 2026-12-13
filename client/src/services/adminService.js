@@ -471,12 +471,10 @@ export const updateRegistrationSettings = async (payload) => {
   };
 };
 
-// ─── Pre-warm all core admin datasets in parallel ───────────────────────────
+// ─── Load summary and public metadata only ───────────────────────────
 export const prefetchAdminData = () => {
   Promise.allSettled([
     getDashboardStats(),
-    getAllRegistrations(),
     getAdminEvents(),
-    getAttendance(),
   ]);
 };

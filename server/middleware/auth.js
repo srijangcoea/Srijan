@@ -23,7 +23,7 @@ export const generateToken = (adminId) => {
 export const protect = async (req, res, next) => {
   let token;
 
-  if (req.headers.authorization?.startsWith('Bearer ')) {
+  if (/^Bearer [A-Za-z0-9._-]+$/.test(req.headers.authorization || '')) {
     token = req.headers.authorization.split(' ')[1];
   }
 

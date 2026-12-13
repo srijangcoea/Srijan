@@ -28,6 +28,10 @@ export function firewall(req, res, next) {
   if (!req.is('application/json')) return res.sendStatus(415);
   const b = req.body;
   if (!b || Array.isArray(b) || !safe(b)) return reject();
+  // Registration and event metadata are plain text, never markup.
+  const textOnly = value => typeof value === 'string' ? !/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value) :
+    !value || typeof value !== 'object' || Object.values(value).every(textOnly);
+  if (Object.entries(b).some(([key,v]) => key !== 'password' && !textOnly(v))) return reject();
   if (Object.entries(b).some(([k,v]) => !['members','participant','teamLeader','ids'].includes(k) && v && typeof v === 'object')) return reject();
   if ('ids' in b && (!Array.isArray(b.ids) || !b.ids.every(id => typeof id === 'string' && /^[a-z0-9-]{1,80}$/i.test(id)))) return reject();
   if ('rejectionReason' in b && b.rejectionReason != null && typeof b.rejectionReason !== 'string') return reject();

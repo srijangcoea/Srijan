@@ -108,7 +108,7 @@ const startServer = async () => {
       console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);
     });
   } catch (error) {
-    console.error('Failed to start server:', error.message);
+    console.error('Failed to initialize database or registration indexes');
     process.exit(1);
   }
 };

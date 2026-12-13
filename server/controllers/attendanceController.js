@@ -44,7 +44,7 @@ export const markAttendance = async (req, res) => {
         markedAt: new Date(),
         markedBy: req.admin._id,
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     await ActivityLog.create({

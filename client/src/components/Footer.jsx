@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal';
 import {
@@ -20,27 +20,6 @@ export default function Footer() {
   // Interactive Easter egg state (Clicking logo 5 times)
   const [clickCount, setClickCount] = useState(0);
   const [easterEggActive, setEasterEggActive] = useState(false);
-
-  // Easter Egg 1: Console message on mount
-  useEffect(() => {
-    const consoleStyle = [
-      'color: #22e5ff',
-      'background: #070A18',
-      'font-size: 13px',
-      'font-family: monospace',
-      'padding: 8px 14px',
-      'border-left: 4px solid #22e5ff',
-      'border-radius: 4px',
-      'font-weight: bold'
-    ].join(';');
-
-    console.log(
-      `%c⚡ [SRIJAN 2026] HACKATHON CONSOLE ACTIVE ⚡\n` +
-      `"Build. Break. Ship. Together, we create."\n` +
-      `💡 Pro-tip: Click the Srijan 'S' emblem 5 times in the footer to toggle Cyber Overdrive!`,
-      consoleStyle
-    );
-  }, []);
 
   // Handle Logo Easter Egg click
   const handleLogoClick = () => {

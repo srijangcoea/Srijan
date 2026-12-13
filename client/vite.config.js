@@ -4,6 +4,18 @@ import react from '@vitejs/plugin-react';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const publicNames = new Set(['VITE_API_URL','VITE_BACKEND_URL','VITE_TURNSTILE_SITE_KEY']);
+  if (mode === 'production') {
+    for (const [name, value] of Object.entries(env)) {
+      if (!name.startsWith('VITE_')) continue;
+      if (!publicNames.has(name)) throw new Error('Unexpected public environment variable: ' + name);
+      if (name.endsWith('_URL') && value) {
+        const url = new URL(value, 'https://example.invalid');
+        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
+            /[\\]/.test(value) || value.startsWith('//')) throw new Error('Unsafe frontend API URL');
+      }
+    }
+  }
   const rawTarget = env.VITE_API_URL || env.VITE_BACKEND_URL || 'http://localhost:9000';
   // Strip trailing /api if present for proxy target
   const backendUrl = rawTarget.trim().replace(/\/api\/?$/, '');

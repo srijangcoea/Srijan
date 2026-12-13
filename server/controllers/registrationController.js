@@ -1,3 +1,4 @@
+import { ActivityLog } from '../models/ActivityLog.js';
 import { readPage, registrationFields } from '../utils/privacy.js';
 import { literalSearch } from '../middleware/security.js';
 import { Registration } from '../models/Registration.js';
@@ -288,6 +289,7 @@ export const createRegistration = async (req, res, next) => {
         status: 'confirmed',
       });
 
+      res.locals.createdRegistration = registrationId;
       return res.status(201).json({
         success: true,
         message: 'Registration successful!',
@@ -342,6 +344,7 @@ export const createRegistration = async (req, res, next) => {
         status: 'confirmed',
       });
 
+      res.locals.createdRegistration = registrationId;
       return res.status(201).json({
         success: true,
         message: 'Registration successful!',
@@ -526,6 +529,8 @@ export const deleteRegistration = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Registration not found.' });
     }
 
+    await ActivityLog.create({ adminId: req.admin._id, adminName: 'Administrator',
+      action: 'DELETE_REGISTRATION', registrationId: deleted.registrationId, details: 'Registration deleted' });
     res.status(200).json({
       success: true,
       message: `Registration ${deleted.registrationId} successfully deleted.`,

@@ -32,7 +32,7 @@ export const updateRegistrationStatus = async (req, res) => {
       update.rejectionReason = rejectionReason.trim();
     }
 
-    const reg = await Registration.findByIdAndUpdate(id, update, { new: true }).select(registrationFields).lean();
+    const reg = await Registration.findByIdAndUpdate(id, update, { returnDocument: 'after' }).select(registrationFields).lean();
 
     if (!reg) {
       return res.status(404).json({ success: false, message: 'Registration not found.' });
@@ -147,6 +147,7 @@ export const getDashboardStats = async (req, res) => {
       totalRegistrations,
       confirmedCount,
       cancelledCount,
+      pendingCount,
       registrationsToday,
       participantCounts,
       recent,
@@ -156,6 +157,7 @@ export const getDashboardStats = async (req, res) => {
       Registration.countDocuments(),
       Registration.countDocuments({ status: 'confirmed' }),
       Registration.countDocuments({ status: { $in: ['cancelled', 'rejected'] } }),
+      Registration.countDocuments({ status: 'pending' }),
       Registration.countDocuments({ createdAt: { $gte: today } }),
       Registration.aggregate([{ $group: { _id: null, total: { $sum: {
         $add: [1, { $size: { $ifNull: ['$members', []] } }],

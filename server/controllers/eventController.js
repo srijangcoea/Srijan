@@ -1,3 +1,4 @@
+import { ActivityLog } from '../models/ActivityLog.js';
 import { Event } from '../models/Event.js';
 import { initialEvents } from '../data/seedData.js';
 import { checkDBConnection } from '../config/db.js';
@@ -40,19 +41,19 @@ export const syncEventsWithSeed = async () => {
               description: evt.description,
               fullDescription: evt.fullDescription,
               registrationType: evt.registrationType,
-              minTeamSize: evt.minTeamSize,
-              maxTeamSize: evt.maxTeamSize,
               brochure: evt.brochure,
               icon: evt.icon,
-              prizePool: evt.prizePool,
             },
             $setOnInsert: {
+              prizePool: evt.prizePool,
+              maxTeamSize: evt.maxTeamSize,
+              minTeamSize: evt.minTeamSize,
               registrationOpen: evt.registrationOpen ?? true,
               date: evt.date || 'To be announced',
               venue: evt.venue || 'To be announced',
             },
           },
-          { upsert: true, new: true }
+          { upsert: true, returnDocument: 'after' }
         )
       )
     );
@@ -153,13 +154,7 @@ export const updateEvent = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid event fields.' });
     }
 
-    if (!checkDBConnection()) {
-      return res.status(200).json({
-        success: true,
-        message: 'Event updated in-memory (DB disconnected).',
-        data: { id, ...updates },
-      });
-    }
+    if (!checkDBConnection()) return res.status(503).json({ success: false, message: 'Unavailable' });
 
     const query = {
       $or: [{ slug: id.toLowerCase() }, { slug: `event-${id.toLowerCase()}` }, { code: id.toUpperCase() }],
@@ -168,15 +163,17 @@ export const updateEvent = async (req, res, next) => {
       query.$or.push({ _id: id });
     }
 
-    const updated = await Event.findOneAndUpdate(query, { $set: updates }, { new: true, runValidators: true });
+    const updated = await Event.findOneAndUpdate(query, { $set: updates }, { returnDocument: 'after', runValidators: true });
     if (!updated) {
       return res.status(404).json({ success: false, message: `Event "${id}" not found.` });
     }
 
+    await ActivityLog.create({ adminId: req.admin._id, adminName: 'Administrator',
+      action: 'EVENT_UPDATE', details: 'Event ' + updated._id + ' fields ' + Object.keys(updates).join(', ') });
     res.status(200).json({
       success: true,
       message: 'Event updated successfully.',
-      data: updated,
+      data: publicEvent(updated),
     });
   } catch (error) {
     next(error);

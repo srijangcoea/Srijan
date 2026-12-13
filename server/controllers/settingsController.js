@@ -88,7 +88,7 @@ export const updateRegistrationSettings = async (req, res, next) => {
         $set: updateFields,
         $setOnInsert: { key: SETTINGS_KEY },
       },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     ).lean();
 
     const actionLabel =

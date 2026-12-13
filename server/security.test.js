@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, createHmac } from 'node:crypto';
@@ -55,7 +56,7 @@ const submit = (payload = data, token = 'valid') => call('registrations','POST',
 
 test('anonymous requests cannot access participant or admin endpoints', async () => {
   for (const route of ['GET registrations','GET registrations/check','GET registrations/stats','GET registrations/TEST',
-    'DELETE registrations/TEST','GET admin/me','POST admin/logout','GET admin/dashboard','POST admin/seed','GET admin/activity-log',
+    'DELETE registrations/TEST','GET admin/me','POST admin/exports','POST admin/logout','GET admin/dashboard','POST admin/seed','GET admin/activity-log',
     'PATCH admin/registrations/TEST/status','POST admin/registrations/bulk-status','POST admin/registrations/bulk-delete',
     'POST admin/attendance/mark','GET admin/attendance','GET admin/attendance/stats','PATCH admin/settings/registration',
     'PUT events/test','PATCH events/test']) {
@@ -83,12 +84,32 @@ test('role, deactivation and token verification', async () => {
   const headers = { Authorization: 'Bearer ' + generateToken('a'.repeat(24)) };
   admin.sessionHash = sessionHash(headers.Authorization.slice(7));
   assert.equal((await call('registrations','GET',undefined,headers)).status,403);
+  for (const [path, method] of [['admin/exports','POST'],['admin/settings/registration','PATCH'],
+    ['registrations/TEST','DELETE']]) {
+    assert.equal((await call(path,method,method === 'DELETE' ? undefined : {},headers)).status,403);
+  }
   admin.role = 'super_admin';
   assert.equal((await call('admin/me','GET',undefined,headers)).status,200);
   admin.isActive = false;
   assert.equal((await call('admin/me','GET',undefined,headers)).status,401);
   assert.equal((await call('admin/me','GET',undefined,{Authorization:'Bearer invalid'})).status,401);
 });
+test('expired signed JWT and untrusted uploads denied, API headers enforced', async () => {
+  const token = jwt.sign({ id:'a'.repeat(24) }, process.env.JWT_SECRET, {
+    expiresIn: -1, issuer:'srijan', audience:'srijan-admin',
+  });
+  admin.sessionHash = sessionHash(token);
+  admin.isActive = true;
+  const denied = await call('admin/me', 'GET', undefined, {Authorization:'Bearer ' + token});
+  assert.equal(denied.status,401);
+  for (const header of ['cache-control','cdn-cache-control','vercel-cdn-cache-control']) {
+    assert.match(denied.headers.get(header), /no-store/);
+  }
+  for (const header of ['content-security-policy','strict-transport-security','x-content-type-options',
+    'x-frame-options','permissions-policy','referrer-policy','x-robots-tag']) assert.ok(denied.headers.get(header));
+  assert.equal((await call('registrations','POST',{}, {'Content-Type':'multipart/form-data'})).status,415);
+});
+
 test('settings timestamp accepted, private fields omitted', async () => {
   const res = await call('settings/registration?_t=1');
   assert.equal(res.status,200);
@@ -98,7 +119,7 @@ test('settings timestamp accepted, private fields omitted', async () => {
 test('origin, size, operator and mass assignment controls', async () => {
   assert.equal((await call('health','GET',undefined,{Origin:'https://untrusted.vercel.app'})).status,403);
   assert.equal((await submit({ x: 'x'.repeat(33000) })).status,413);
-  for (const extra of [{ eventId: { $ne: null } }, { status:'approved' }, { termsAccepted:false },
+  for (const extra of [{ eventId: { $ne: null } }, { status:'approved' }, {teamName:'<b>not markup</b>'}, { termsAccepted:false },
     { teamLeader: { ...data.teamLeader, role:'admin' } }]) assert.equal((await submit({...data,...extra})).status,400);
 });
 test('challenge, closed registration and deadline block writes', async () => {

@@ -936,17 +936,8 @@ export async function generatePdf(reportType, { registrations = [], attendance =
     }
 
     addFooters(doc, meta.name);
-  } catch (buildErr) {
-
-    // Fallback: add a minimal error page so we still produce a valid PDF
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(12);
-    doc.setTextColor(30, 58, 95);
-    doc.text(`Srijan 2026 — ${meta.name}`, 15, 20);
-    doc.setFontSize(9);
-    doc.setTextColor(100, 116, 139);
-    doc.text(`An error occurred while building this report: ${buildErr?.message || 'Unknown error'}`, 15, 35);
-    doc.text('Please contact the technical team.', 15, 42);
+  } catch {
+    throw new Error('Could not build the requested PDF.');
   }
 
   const filename = `Srijan2026_${meta.name.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
@@ -959,9 +950,7 @@ export async function generatePdf(reportType, { registrations = [], attendance =
     const pdfBlob = doc.output('blob');
     saveAs(pdfBlob, filename);
     downloaded = true;
-  } catch (e1) {
-
-  }
+  } catch { /* Try the native browser download below. */ }
 
   // Strategy 2: URL.createObjectURL + hidden anchor
   if (!downloaded) {
