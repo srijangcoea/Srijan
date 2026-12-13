@@ -937,7 +937,7 @@ export async function generatePdf(reportType, { registrations = [], attendance =
 
     addFooters(doc, meta.name);
   } catch (buildErr) {
-    console.error('[PDF] Report build error:', buildErr);
+
     // Fallback: add a minimal error page so we still produce a valid PDF
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(12);
@@ -960,7 +960,7 @@ export async function generatePdf(reportType, { registrations = [], attendance =
     saveAs(pdfBlob, filename);
     downloaded = true;
   } catch (e1) {
-    console.warn('[PDF] saveAs failed, trying URL.createObjectURL:', e1);
+
   }
 
   // Strategy 2: URL.createObjectURL + hidden anchor
@@ -979,7 +979,7 @@ export async function generatePdf(reportType, { registrations = [], attendance =
       }, 200);
       downloaded = true;
     } catch (e2) {
-      console.warn('[PDF] createObjectURL failed, trying doc.save:', e2);
+
     }
   }
 

@@ -75,7 +75,7 @@ export default function AttendancePage() {
       setRecords(buildCombinedAttendance(attRes.data, regRes.data));
       setStats(statsRes.data);
     } catch (err) {
-      console.error('Failed to load attendance records', err);
+
     } finally {
       setLoading(false);
     }

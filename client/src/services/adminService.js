@@ -8,8 +8,14 @@
 import { events as defaultEvents } from '../data/events.js';
 import { API_BASE_URL as API_BASE } from './apiConfig.js';
 
+// Keep the short-lived credential out of browser storage.
+let token;
+export function clearAdminSession() {
+  token = undefined;
+  invalidateAdminCache();
+}
+
 const getAuthHeaders = () => {
-  const token = sessionStorage.getItem('srijan_admin_token');
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -108,7 +114,10 @@ export const adminLogin = async (email, password, otp) => {
   } catch {
     throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);
   }
-  return handleResponse(res);
+  const result = await handleResponse(res);
+  token = result.data.token;
+  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return { admin: result.data.admin, expiresAt: JSON.parse(atob(payload)).exp * 1000 };
 };
 
 export const endSession = () => fetch(API_BASE + '/admin/logout', {
@@ -136,17 +145,41 @@ export const getDashboardStats = (opts = {}) =>
   );
 
 // ─── Registrations ─────────────────────────────────────
+export async function authorizeExport(format, report, count) {
+  const response = await fetch(API_BASE + '/admin/exports', {
+    method: 'POST', headers: getAuthHeaders(), body: JSON.stringify({ format, report, count }),
+    cache: 'no-store',
+  });
+  const result = await handleResponse(response);
+  if (!result.success) throw new Error('Export denied');
+}
+
+async function readPages(path, params = new URLSearchParams()) {
+  const session = token;
+  const rows = [];
+  let cursor;
+  do {
+    if (!session || token !== session) throw new Error('Session expired');
+    if (cursor) params.set('before', cursor);
+    const response = await fetch(API_BASE + path + '?' + params, {
+      headers: getAuthHeaders(), cache: 'no-store',
+    });
+    const page = await handleResponse(response);
+    if (token !== session) throw new Error('Session expired');
+    rows.push(...page.data);
+    cursor = page.nextCursor;
+  } while (cursor);
+  if (path.endsWith('attendance')) rows.sort((a,b) => new Date(b.markedAt) - new Date(a.markedAt));
+  else rows.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return { success: true, count: rows.length, data: rows };
+}
+
 export const getAllRegistrations = async (filters = {}, opts = {}) => {
   const hasFilters = Boolean(filters.eventId || filters.search || filters.type);
   if (!hasFilters) {
     return cachedFetch(
       'registrations',
-      async () => {
-        const res = await fetch(`${API_BASE}/registrations`, {
-          headers: getAuthHeaders(),
-        });
-        return handleResponse(res);
-      },
+      () => readPages('/registrations'),
       opts
     );
   }
@@ -156,10 +189,7 @@ export const getAllRegistrations = async (filters = {}, opts = {}) => {
   if (filters.search) params.set('search', filters.search);
   if (filters.type) params.set('type', filters.type);
 
-  const res = await fetch(`${API_BASE}/registrations?${params.toString()}`, {
-    headers: getAuthHeaders(),
-  });
-  return handleResponse(res);
+  return readPages('/registrations', params);
 };
 
 export const getRegistrationById = async (id) => {
@@ -260,12 +290,7 @@ export const getAttendance = async (filters = {}, opts = {}) => {
   if (!hasFilters) {
     return cachedFetch(
       'attendance',
-      async () => {
-        const res = await fetch(`${API_BASE}/admin/attendance`, {
-          headers: getAuthHeaders(),
-        });
-        return handleResponse(res);
-      },
+      () => readPages('/admin/attendance'),
       opts
     );
   }
@@ -274,10 +299,7 @@ export const getAttendance = async (filters = {}, opts = {}) => {
   if (filters.eventId) params.set('eventId', filters.eventId);
   if (filters.search) params.set('search', filters.search);
 
-  const res = await fetch(`${API_BASE}/admin/attendance?${params.toString()}`, {
-    headers: getAuthHeaders(),
-  });
-  return handleResponse(res);
+  return readPages('/admin/attendance', params);
 };
 
 export const getAttendanceStats = (opts = {}) =>

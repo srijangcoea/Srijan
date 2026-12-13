@@ -28,6 +28,7 @@ const lean = value => ({ lean: async () => value });
 SiteSettings.findOne = () => lean(settings);
 Event.findOneAndUpdate = async () => event;
 Event.findOne = () => lean(event);
+Event.find = () => ({ sort: () => lean([event]) });
 let existing = null;
 Registration.findOne = () => lean(existing);
 Registration.countDocuments = async () => 0;
@@ -62,6 +63,22 @@ test('anonymous requests cannot access participant or admin endpoints', async ()
     assert.equal((await call(path, method, ['GET','DELETE'].includes(method) ? undefined : {})).status,401,route);
   }
 });
+test('public event responses omit private fields even on legacy records', async () => {
+  event.participants = [{ email: 'private@example.test' }];
+  event.internalNotes = 'private';
+  event.description = { email: 'private@example.test' };
+  for (const path of ['events', 'events/event-1']) {
+    const response = await call(path);
+    assert.equal(response.status, 200);
+    const text = await response.text();
+    assert.match(text, /event-1/);
+    assert.doesNotMatch(text, /private|participants|internalNotes/);
+  }
+  delete event.participants;
+  delete event.internalNotes;
+  delete event.description;
+});
+
 test('role, deactivation and token verification', async () => {
   const headers = { Authorization: 'Bearer ' + generateToken('a'.repeat(24)) };
   admin.sessionHash = sessionHash(headers.Authorization.slice(7));

@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : {},
     build: {
       target: 'esnext',
       minify: 'esbuild',
@@ -18,7 +19,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('xlsx') || id.includes('file-saver')) {
+              if (id.includes('fflate') || id.includes('file-saver')) {
                 return 'vendor-export';
               }
               if (id.includes('recharts')) {

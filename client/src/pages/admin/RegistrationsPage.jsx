@@ -26,7 +26,8 @@ import {
   deleteRegistration,
   getCachedData,
 } from '../../services/adminService';
-import * as XLSX from 'xlsx';
+import { registrationWorkbook } from '../../utils/workbook.js';
+import { authorizeExport } from '../../services/adminService.js';
 import { saveAs } from 'file-saver';
 import { notify } from '../../utils/toast';
 
@@ -75,7 +76,7 @@ export default function RegistrationsPage() {
         setRegistrations(res.data);
       }
     } catch (err) {
-      console.error('Failed to fetch registrations', err);
+
     } finally {
       setLoading(false);
     }
@@ -184,7 +185,7 @@ export default function RegistrationsPage() {
     });
   };
 
-  const handleExportSelected = () => {
+  const handleExportSelected = async () => {
     const rows = selectedRowsList.length > 0 ? selectedRowsList : filteredData;
     if (rows.length === 0) {
       notify.warning('No Records', 'No registrations available to export');
@@ -207,10 +208,13 @@ export default function RegistrationsPage() {
       };
     });
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Registrations');
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    try {
+      await authorizeExport('xlsx', 'registration', rows.length);
+    } catch {
+      notify.error('Export denied', 'Please check your session and try again.');
+      return;
+    }
+    const excelBuffer = registrationWorkbook(exportData);
     const dataBlob = new Blob([excelBuffer], { type: 'application/octet-stream' });
     saveAs(dataBlob, `Srijan_Registrations_${activeTab}_${Date.now()}.xlsx`);
     notify.success('Export Ready', `Downloaded Excel report with ${exportData.length} records`);

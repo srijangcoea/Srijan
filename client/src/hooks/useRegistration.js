@@ -167,7 +167,7 @@ export function useRegistration(eventsList = []) {
         );
       }
     } catch (err) {
-      console.error('Registration error:', err);
+
       const msg = err.message || 'Failed to submit registration. Please check your details.';
       setErrorToast(msg);
       notify.error('Registration Failed', msg);

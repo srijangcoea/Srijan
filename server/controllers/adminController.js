@@ -36,9 +36,9 @@ export const loginAdmin = async (req, res) => {
     // Log the action
     await ActivityLog.create({
       adminId: admin._id,
-      adminName: admin.name,
+      adminName: 'Administrator',
       action: 'LOGIN',
-      details: `Admin "${admin.name}" logged in`,
+      details: 'Administrator logged in',
     });
 
 

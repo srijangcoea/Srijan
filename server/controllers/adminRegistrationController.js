@@ -1,3 +1,4 @@
+import { registrationFields, recentSummary } from '../utils/privacy.js';
 import { Registration } from '../models/Registration.js';
 import { ActivityLog } from '../models/ActivityLog.js';
 import { checkDBConnection } from '../config/db.js';
@@ -31,7 +32,7 @@ export const updateRegistrationStatus = async (req, res) => {
       update.rejectionReason = rejectionReason.trim();
     }
 
-    const reg = await Registration.findByIdAndUpdate(id, update, { new: true }).lean();
+    const reg = await Registration.findByIdAndUpdate(id, update, { new: true }).select(registrationFields).lean();
 
     if (!reg) {
       return res.status(404).json({ success: false, message: 'Registration not found.' });
@@ -40,10 +41,10 @@ export const updateRegistrationStatus = async (req, res) => {
     // Log the action
     await ActivityLog.create({
       adminId: req.admin._id,
-      adminName: req.admin.name,
+      adminName: 'Administrator',
       action: `STATUS_CHANGE_${status.toUpperCase()}`,
       registrationId: reg.registrationId,
-      details: `Changed status of ${reg.registrationId} to "${status}"${rejectionReason ? ` — Reason: ${rejectionReason}` : ''}`,
+      details: 'Registration status changed to ' + status,
     });
 
     res.status(200).json({
@@ -83,7 +84,7 @@ export const bulkUpdateStatus = async (req, res) => {
     // Log the bulk action
     await ActivityLog.create({
       adminId: req.admin._id,
-      adminName: req.admin.name,
+      adminName: 'Administrator',
       action: `BULK_${status.toUpperCase()}`,
       details: `Bulk ${status} applied to ${result.modifiedCount} registrations`,
     });
@@ -114,7 +115,7 @@ export const bulkDeleteRegistrations = async (req, res) => {
 
     await ActivityLog.create({
       adminId: req.admin._id,
-      adminName: req.admin.name,
+      adminName: 'Administrator',
       action: 'BULK_DELETE',
       details: `Deleted ${result.deletedCount} registrations`,
     });
@@ -147,7 +148,8 @@ export const getDashboardStats = async (req, res) => {
       confirmedCount,
       cancelledCount,
       registrationsToday,
-      allRegistrations,
+      participantCounts,
+      recent,
       eventStats,
       timelineData,
     ] = await Promise.all([
@@ -155,7 +157,11 @@ export const getDashboardStats = async (req, res) => {
       Registration.countDocuments({ status: 'confirmed' }),
       Registration.countDocuments({ status: { $in: ['cancelled', 'rejected'] } }),
       Registration.countDocuments({ createdAt: { $gte: today } }),
-      Registration.find().lean(),
+      Registration.aggregate([{ $group: { _id: null, total: { $sum: {
+        $add: [1, { $size: { $ifNull: ['$members', []] } }],
+      } } } }]),
+      Registration.find().select('registrationId eventName eventCode eventId createdAt teamName registrationType status teamLeader.name teamLeader.email participant.name participant.email')
+        .sort({ createdAt: -1 }).limit(10).lean(),
       Registration.aggregate([
         {
           $group: {
@@ -186,23 +192,8 @@ export const getDashboardStats = async (req, res) => {
       ]),
     ]);
 
-    // Compute total participants (leader + members for teams, 1 for individuals)
-    let totalParticipants = 0;
-    allRegistrations.forEach((reg) => {
-      if (reg.registrationType === 'team') {
-        totalParticipants += 1 + (reg.members?.length || 0);
-      } else {
-        totalParticipants += 1;
-      }
-    });
-
-    // Recent 10 registrations
-    const recentRegistrations = allRegistrations
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 10);
-
-    // Status distribution
-    const pendingCount = totalRegistrations - confirmedCount - cancelledCount;
+    const totalParticipants = participantCounts[0]?.total || 0;
+    const recentRegistrations = recent.map(recentSummary);
 
     res.status(200).json({
       success: true,

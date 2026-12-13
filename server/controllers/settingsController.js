@@ -102,9 +102,9 @@ export const updateRegistrationSettings = async (req, res, next) => {
       if (req.admin?._id) {
         await ActivityLog.create({
           adminId: req.admin._id,
-          adminName: req.admin.name || req.admin.email || 'Admin',
+          adminName: 'Administrator',
           action: actionLabel,
-          details: `Registration status set to ${updated.registrationOpen ? 'OPEN' : 'CLOSED'} — Message: "${updated.closureMessage}"`,
+          details: updated.registrationOpen ? 'Registration opened' : 'Registration closed',
         });
       }
     } catch (logErr) {

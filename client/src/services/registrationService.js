@@ -82,7 +82,7 @@ export async function submitRegistration(rawData, eventConfig) {
       body: JSON.stringify(mongoPayload),
     });
   } catch (netErr) {
-    console.error('Failed to contact backend:', netErr);
+
     throw new Error(
       `Unable to reach registration server (${API_BASE_URL}). Please verify your internet connection and try again.`
     );

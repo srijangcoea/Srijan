@@ -2,6 +2,24 @@ import { Event } from '../models/Event.js';
 import { initialEvents } from '../data/seedData.js';
 import { checkDBConnection } from '../config/db.js';
 
+// Never serialize arbitrary database fields to the public event endpoints.
+const publicFields = [
+  'slug', 'name', 'code', 'category', 'tagline', 'description', 'fullDescription',
+  'registrationType', 'minTeamSize', 'maxTeamSize', 'registrationOpen',
+  'registrationDeadline', 'brochure', 'icon', 'venue', 'date', 'prizePool',
+];
+function publicEvent(event) {
+  const output = {};
+  for (const key of publicFields) {
+    const value = event[key];
+    if (['string', 'boolean', 'number'].includes(typeof value) || value instanceof Date) {
+      output[key] = value;
+    }
+  }
+  if (event._id && /^[a-f0-9]{24}$/i.test(String(event._id))) output._id = String(event._id);
+  return output;
+}
+
 /**
  * Syncs MongoDB events collection with the 8 current Srijan 2026 events
  * while preserving any admin-customized date, venue, or registrationOpen flags.
@@ -54,7 +72,7 @@ export const getEvents = async (req, res, next) => {
         success: true,
         source: 'static',
         count: initialEvents.length,
-        data: initialEvents,
+        data: initialEvents.map(publicEvent),
       });
     }
 
@@ -74,7 +92,7 @@ export const getEvents = async (req, res, next) => {
       success: true,
       source: 'database',
       count: events.length,
-      data: events,
+      data: events.map(publicEvent),
     });
   } catch (error) {
     next(error);
@@ -97,7 +115,7 @@ export const getEventById = async (req, res, next) => {
       if (!fallback) {
         return res.status(404).json({ success: false, message: `Event "${id}" not found.` });
       }
-      return res.status(200).json({ success: true, source: 'static', data: fallback });
+      return res.status(200).json({ success: true, source: 'static', data: publicEvent(fallback) });
     }
 
     const query = {
@@ -114,7 +132,7 @@ export const getEventById = async (req, res, next) => {
       return res.status(404).json({ success: false, message: `Event "${id}" not found.` });
     }
 
-    res.status(200).json({ success: true, data: event });
+    res.status(200).json({ success: true, data: publicEvent(event) });
   } catch (error) {
     next(error);
   }

@@ -1,3 +1,4 @@
+import { readPage } from '../utils/privacy.js';
 import { literalSearch } from '../middleware/security.js';
 import { Attendance } from '../models/Attendance.js';
 import { Registration } from '../models/Registration.js';
@@ -48,10 +49,10 @@ export const markAttendance = async (req, res) => {
 
     await ActivityLog.create({
       adminId: req.admin._id,
-      adminName: req.admin.name,
+      adminName: 'Administrator',
       action: present !== false ? 'MARK_PRESENT' : 'MARK_ABSENT',
       registrationId: reg.registrationId,
-      details: `Marked ${reg.registrationId} (${participantName}) as ${present !== false ? 'present' : 'absent'}`,
+      details: present !== false ? 'Attendance present' : 'Attendance absent',
     });
 
     res.status(200).json({
@@ -85,11 +86,9 @@ export const getAttendance = async (req, res) => {
       ];
     }
 
-    const records = await Attendance.find(filter)
-      .sort({ markedAt: -1 })
-      .lean();
-
-    res.status(200).json({ success: true, count: records.length, data: records });
+    const page = await readPage(Attendance, filter,
+      'registrationId eventId eventName participantName present markedAt createdAt updatedAt', req);
+    res.json({ success: true, ...page });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Request failed.' });
   }

@@ -100,7 +100,7 @@ export default function DashboardPage() {
         setData(res.data);
       }
     } catch (err) {
-      console.error('Failed to load dashboard statistics', err);
+
       if (!data) setError(err.message || 'Failed to load stats');
     } finally {
       setLoading(false);

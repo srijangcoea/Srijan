@@ -1,3 +1,4 @@
+import { readPage, registrationFields } from '../utils/privacy.js';
 import { literalSearch } from '../middleware/security.js';
 import { Registration } from '../models/Registration.js';
 import { Event } from '../models/Event.js';
@@ -413,17 +414,8 @@ export const getAllRegistrations = async (req, res, next) => {
       }
     }
 
-    const rawRegistrations = await Registration.find(filter)
-      .sort({ createdAt: -1 })
-      .lean();
-
-    const formatted = rawRegistrations.map(formatRegistration);
-
-    res.status(200).json({
-      success: true,
-      count: formatted.length,
-      data: formatted,
-    });
+    const page = await readPage(Registration, filter, registrationFields, req);
+    res.json({ success: true, ...page, data: page.data.map(formatRegistration) });
   } catch (error) {
     next(error);
   }
@@ -499,7 +491,7 @@ export const getRegistrationById = async (req, res, next) => {
 
     const reg = await Registration.findOne({
       registrationId: registrationId.toUpperCase().trim(),
-    }).lean();
+    }).select(registrationFields).lean();
 
     if (!reg) {
       return res.status(404).json({ success: false, message: `Registration "${registrationId}" not found.` });

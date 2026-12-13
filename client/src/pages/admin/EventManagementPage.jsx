@@ -35,7 +35,7 @@ export default function EventManagementPage() {
         setEventsList(res.data);
       }
     } catch (err) {
-      console.error('Failed to load events', err);
+
     } finally {
       setLoading(false);
     }

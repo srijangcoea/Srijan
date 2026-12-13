@@ -1,3 +1,4 @@
+import { monitor } from './middleware/monitor.js';
 import 'dotenv/config';
 import { Registration } from './models/Registration.js';
 import express from 'express';
@@ -24,21 +25,20 @@ if (process.env.NODE_ENV === 'development') {
   origins.add('http://localhost:3000');
   origins.add('http://localhost:5173');
 }
+app.use(monitor);
 app.use((req, res, next) => {
-  if (process.env.NODE_ENV !== 'test') {
-    const area = /^\/api\/(admin|events|settings|registrations)\b/i.exec(req.path)?.[1];
-    res.on('finish', () => {
-      const route = req.route?.path;
-      if (req.admin || res.statusCode >= 400 || req.method !== 'GET') {
-        console.info(JSON.stringify({
-          at: new Date().toISOString(), method: req.method, area, route: route || 'unmatched',
-          status: res.statusCode, actor: req.admin?._id || null,
-        }));
-      }
-    });
-  }
-  res.set('Cache-Control', 'no-store');
-  res.set('X-Content-Type-Options', 'nosniff');
+  res.set({
+    'Cache-Control': 'private, no-store',
+    'CDN-Cache-Control': 'no-store',
+    'Vercel-CDN-Cache-Control': 'no-store',
+    'Strict-Transport-Security': 'max-age=31536000',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow, noarchive',
+  });
   if (req.headers.origin && !origins.has(req.headers.origin)) return res.sendStatus(403);
   next();
 });

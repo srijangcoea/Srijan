@@ -1,4 +1,4 @@
-import { loginLimit } from '../middleware/security.js';
+import { loginLimit, exportLimit } from '../middleware/security.js';
 import express from 'express';
 import { loginAdmin, logoutAdmin, getAdminProfile } from '../controllers/adminController.js';
 import {
@@ -25,6 +25,21 @@ router.post('/login', loginLimit, loginAdmin);
 router.use(protect, superAdminOnly);
 
 router.post('/logout', logoutAdmin);
+// Recheck the live session and persist an audit entry before browser exports.
+router.post('/exports', exportLimit, async (req, res, next) => {
+  const { format, report, count } = req.body;
+  const reports = ['registration','participant','event','team','attendance','certificate'];
+  if (!['xlsx','pdf'].includes(format) || !reports.includes(report) ||
+      !Number.isSafeInteger(count) || count < 1 || count > 1000000) {
+    return res.status(400).json({ success: false, message: 'Invalid report.' });
+  }
+  try {
+    await ActivityLog.create({ adminId: req.admin._id, adminName: 'Administrator',
+      action: 'EXPORT_AUTHORIZED', details: [format, report, 'requested rows', count].join(' ') });
+    res.json({ success: true });
+  } catch (error) { next(error); }
+});
+
 router.get('/me', getAdminProfile);
 
 // Dashboard

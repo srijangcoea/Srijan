@@ -5,6 +5,7 @@ const limiter = (max, windowMs) => rateLimit({
   message: { success: false, message: 'Too many requests. Try again later.' },
 });
 export const apiLimit = limiter(180, 60000);
+export const exportLimit = limiter(10, 60000);
 export const loginLimit = limiter(5, 900000);
 
 const safe = (v, depth = 0) => {
@@ -20,6 +21,7 @@ export function firewall(req, res, next) {
   const reject = () => res.status(400).json({ success: false, message: 'Invalid request.' });
   const q = req.query;
   if (!Object.values(q).every(v => typeof v === 'string' && v.length <= 160) ||
+      (q.before !== undefined && !/^[a-f0-9]{24}$/i.test(q.before)) ||
       !safe(q) || (q.page !== undefined && !/^[1-9]\d{0,4}$/.test(q.page)) ||
       (q.limit !== undefined && !/^(?:[1-9]\d?|100)$/.test(q.limit))) return reject();
   if (!['POST', 'PUT', 'PATCH'].includes(req.method)) return next();
@@ -28,6 +30,7 @@ export function firewall(req, res, next) {
   if (!b || Array.isArray(b) || !safe(b)) return reject();
   if (Object.entries(b).some(([k,v]) => !['members','participant','teamLeader','ids'].includes(k) && v && typeof v === 'object')) return reject();
   if ('ids' in b && (!Array.isArray(b.ids) || !b.ids.every(id => typeof id === 'string' && /^[a-z0-9-]{1,80}$/i.test(id)))) return reject();
+  if ('rejectionReason' in b && b.rejectionReason != null && typeof b.rejectionReason !== 'string') return reject();
   if ('registrationId' in b && typeof b.registrationId !== 'string') return reject();
   if ('present' in b && typeof b.present !== 'boolean') return reject();
   next();

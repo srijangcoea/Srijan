@@ -1,3 +1,4 @@
+import { authorizeExport } from '../../services/adminService.js';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileCheck2,
@@ -135,6 +136,7 @@ export default function ExportPage() {
     }
     setPdfGenerating(true);
     try {
+      await authorizeExport('pdf', reportType, activeCount);
       await generatePdf(
         reportType,
         {

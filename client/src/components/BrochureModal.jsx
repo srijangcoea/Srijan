@@ -18,7 +18,7 @@ export default function BrochureModal({ isOpen, onClose, event }) {
       await downloadProblemStatementsPdf(event);
       toast.success(`Downloaded ${event.name} problem statements PDF`);
     } catch (err) {
-      console.error('Failed to generate problem statements PDF:', err);
+
       toast.error('Failed to generate PDF. Please try again.');
     } finally {
       setDownloading(false);
