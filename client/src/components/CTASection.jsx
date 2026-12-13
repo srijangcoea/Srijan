@@ -75,7 +75,7 @@ export default function CTASection() {
                     <Cpu className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-base sm:text-lg font-bold text-[#ffd799] leading-none">₹27,000</div>
+                    <div className="font-mono text-base sm:text-lg font-bold text-[#ffd799] leading-none">₹24,000</div>
                     <div className="font-mono text-[9px] sm:text-[10px] text-[#bac9cc] uppercase tracking-wider">Prize Pool</div>
                   </div>
                 </div>

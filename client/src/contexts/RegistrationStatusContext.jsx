@@ -30,29 +30,63 @@ export function RegistrationStatusProvider({ children }) {
   });
 
   const revision = useRef(0);
+  const settingsSupportedRef = useRef(true);
+
   const refreshRegistrationStatus = useCallback(async () => {
     const current = ++revision.current;
     try {
-      const response = await fetch(API_BASE_URL + '/settings/registration', { cache: 'no-store' });
-      if (!response.ok) throw new Error();
-      const { success, data } = await response.json();
-      if (!success || !Array.isArray(data?.openEventIds)) throw new Error();
-      if (current !== revision.current) return;
-      const open = new Set(data.openEventIds);
-      const eventStatuses = {};
-      for (const event of events) {
-        const active = open.has(event.id);
-        eventStatuses[event.id.toLowerCase()] = active;
-        if (event.code) eventStatuses[event.code.toUpperCase()] = active;
+      if (settingsSupportedRef.current) {
+        const response = await fetch(API_BASE_URL + '/settings/registration', { cache: 'no-store' });
+        if (response.status === 404) {
+          settingsSupportedRef.current = false;
+        } else if (response.ok) {
+          const { success, data } = await response.json();
+          if (success && Array.isArray(data?.openEventIds)) {
+            if (current !== revision.current) return;
+            const open = new Set(data.openEventIds);
+            const eventStatuses = {};
+            for (const event of events) {
+              const active = open.has(event.id);
+              eventStatuses[event.id.toLowerCase()] = active;
+              if (event.code) eventStatuses[event.code.toUpperCase()] = active;
+            }
+            setStatus((prev) => ({
+              ...prev,
+              eventStatuses,
+              loading: false,
+              registrationOpen: data.registrationOpen === true,
+              closureMessage: data.closureMessage || DEFAULT_CLOSURE_MESSAGE,
+            }));
+            return;
+          }
+        }
       }
-      setStatus(prev => ({
-        ...prev, eventStatuses, loading: false,
-        registrationOpen: data.registrationOpen === true,
-        closureMessage: data.closureMessage || DEFAULT_CLOSURE_MESSAGE,
+
+      // Fallback when /settings/registration is unavailable (e.g. 404 on older backend)
+      const eventsResponse = await fetch(API_BASE_URL + '/events', { cache: 'no-store' });
+      if (!eventsResponse.ok) throw new Error();
+      const evJson = await eventsResponse.json();
+      if (!evJson?.success || !Array.isArray(evJson?.data)) throw new Error();
+      if (current !== revision.current) return;
+
+      const eventStatuses = {};
+      let anyOpen = false;
+      for (const ev of evJson.data) {
+        const isOpen = ev.registrationOpen !== false;
+        if (isOpen) anyOpen = true;
+        if (ev.slug) eventStatuses[ev.slug.toLowerCase()] = isOpen;
+        if (ev.id) eventStatuses[ev.id.toLowerCase()] = isOpen;
+        if (ev.code) eventStatuses[ev.code.toUpperCase()] = isOpen;
+      }
+      setStatus((prev) => ({
+        ...prev,
+        eventStatuses,
+        loading: false,
+        registrationOpen: evJson.data.length > 0 ? anyOpen : prev.registrationOpen,
       }));
     } catch {
       if (current === revision.current) {
-        setStatus(prev => ({ ...prev, registrationOpen: false, eventStatuses: {}, loading: false }));
+        setStatus((prev) => ({ ...prev, loading: false }));
       }
     }
   }, []);
@@ -124,12 +158,12 @@ export function RegistrationStatusProvider({ children }) {
     window.addEventListener('focus', handleFocus);
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Poll every 15s so live status changes reflect without reload
+    // Poll every 60s so live status changes reflect without excessive requests
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         refreshRegistrationStatus();
       }
-    }, 15000);
+    }, 60000);
 
     return () => {
       window.removeEventListener('focus', handleFocus);

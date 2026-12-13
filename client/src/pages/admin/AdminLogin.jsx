@@ -16,7 +16,7 @@ export default function AdminLogin() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) navigate('/admin/dashboard', { replace: true });
+    if (isAuthenticated) navigate('/gcoea/dashboard', { replace: true });
   }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e) => {
@@ -26,7 +26,7 @@ export default function AdminLogin() {
     try {
       await login(email.trim(), password);
       notify.success('Welcome back!', 'Signed into Srijan Admin Console');
-      navigate('/admin/dashboard', { replace: true });
+      navigate('/gcoea/dashboard', { replace: true });
     } catch (err) {
       const errMsg = err.message || 'Invalid email or password';
       setError(errMsg);

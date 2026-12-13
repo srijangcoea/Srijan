@@ -231,7 +231,7 @@ export default function AboutSection() {
                 {/* 02 */}
                 <div className="p-4 rounded-xl bg-[#081726]/80 border border-[#22e5ff]/15 hover:border-[#22e5ff]/40 transition-all text-xs sm:text-sm text-slate-300 leading-relaxed group/card">
                   <span className="font-mono font-bold text-[#22e5ff] mr-2">02/</span>
-                  Total prize pool of ₹27,000 across all 8 competitions along with certificates for participants.
+                  Total prize pool of ₹24,000 across all 8 competitions along with certificates for participants.
                 </div>
 
                 {/* 03 */}

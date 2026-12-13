@@ -6,7 +6,7 @@ import PageTransition from '../components/PageTransition';
 
 export default function NotFoundPage() {
   const location = useLocation();
-  const isAdminPath = location.pathname.startsWith('/admin');
+  const isAdminPath = location.pathname.startsWith('/gcoea');
 
   return (
     <PageTransition>
@@ -60,7 +60,7 @@ export default function NotFoundPage() {
 
             {isAdminPath ? (
               <Link
-                to="/admin/dashboard"
+                to="/gcoea/dashboard"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
               >
                 <LayoutDashboard className="w-4 h-4" />

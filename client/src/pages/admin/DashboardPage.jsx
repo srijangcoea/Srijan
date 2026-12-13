@@ -176,7 +176,7 @@ export default function DashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => navigate('/admin/registration-control')}
+            onClick={() => navigate('/gcoea/registration-control')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition-colors ${
               registrationOpen
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
@@ -195,7 +195,7 @@ export default function DashboardPage() {
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
           <button
-            onClick={() => navigate('/admin/registrations')}
+            onClick={() => navigate('/gcoea/registrations')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-space-950 text-xs font-bold shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-orange-500 transition-all"
           >
             <span>View All Registrations</span>
@@ -478,7 +478,7 @@ export default function DashboardPage() {
             <p className="text-xs text-slate-400">Latest entries submitted by participants</p>
           </div>
           <button
-            onClick={() => navigate('/admin/registrations')}
+            onClick={() => navigate('/gcoea/registrations')}
             className="flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300 font-medium"
           >
             <span>View All</span>

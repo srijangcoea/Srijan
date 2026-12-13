@@ -44,7 +44,7 @@ function PageLoader() {
 
 export default function App() {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isAdminRoute = location.pathname.startsWith('/gcoea');
 
   return (
     <AuthProvider>
@@ -91,18 +91,18 @@ export default function App() {
 
 
               {/* Admin Authentication */}
-              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/gcoea/login" element={<AdminLogin />} />
 
               {/* Protected Admin Console Routes */}
               <Route element={<ProtectedRoute />}>
                 <Route element={<AdminLayout />}>
-                  <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-                  <Route path="/admin/dashboard" element={<DashboardPage />} />
-                  <Route path="/admin/registrations" element={<RegistrationsPage />} />
-                  <Route path="/admin/events" element={<EventManagementPage />} />
-                  <Route path="/admin/registration-control" element={<RegistrationControlPage />} />
-                  <Route path="/admin/attendance" element={<AttendancePage />} />
-                  <Route path="/admin/export" element={<ExportPage />} />
+                  <Route path="/gcoea" element={<Navigate to="/gcoea/dashboard" replace />} />
+                  <Route path="/gcoea/dashboard" element={<DashboardPage />} />
+                  <Route path="/gcoea/registrations" element={<RegistrationsPage />} />
+                  <Route path="/gcoea/events" element={<EventManagementPage />} />
+                  <Route path="/gcoea/registration-control" element={<RegistrationControlPage />} />
+                  <Route path="/gcoea/attendance" element={<AttendancePage />} />
+                  <Route path="/gcoea/export" element={<ExportPage />} />
                 </Route>
               </Route>
 

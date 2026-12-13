@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { User } from 'lucide-react';
 import srijanLogo from '../assets/srijan-golden-logo-transparent.png';
 
 export default function Navbar() {
@@ -105,25 +104,6 @@ export default function Navbar() {
               );
             })}
           </nav>
-
-          {/* RIGHT: Admin Portal Button */}
-          <div className="flex items-center">
-            <Link
-              to="/admin"
-              aria-label="Admin Portal"
-              title="Admin Portal"
-              className="w-10 h-10 rounded-full
-                bg-[#0a1c2b] border border-[#22e5ff]/40
-                text-[#22e5ff] hover:text-white
-                hover:border-[#22e5ff] hover:bg-[#0e273d]
-                hover:shadow-[0_0_15px_rgba(34,229,255,0.35)]
-                flex items-center justify-center
-                transition-all focus:outline-none
-                focus-visible:ring-2 focus-visible:ring-[#22e5ff]"
-            >
-              <User className="w-4 h-4" />
-            </Link>
-          </div>
 
         </div>
       </div>

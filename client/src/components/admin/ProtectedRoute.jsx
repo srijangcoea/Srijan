@@ -18,7 +18,7 @@ export default function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/gcoea/login" replace />;
   }
 
   return <Outlet />;

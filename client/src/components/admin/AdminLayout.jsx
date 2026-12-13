@@ -11,12 +11,12 @@ import sMarkImg from '../../assets/srijan-s-mark.png';
 import goldenLogo from '../../assets/srijan-golden-logo-transparent.png';
 
 const navItems = [
-  { path: '/admin/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
-  { path: '/admin/registrations', label: 'Registrations', shortLabel: 'Regs', icon: Users },
-  { path: '/admin/events', label: 'Event Management', shortLabel: 'Events', icon: Calendar },
-  { path: '/admin/registration-control', label: 'Registration Control', shortLabel: 'Control', icon: Power },
-  { path: '/admin/attendance', label: 'Attendance', shortLabel: 'Attend', icon: ClipboardCheck },
-  { path: '/admin/export', label: 'Export Data', shortLabel: 'Export', icon: Download },
+  { path: '/gcoea/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
+  { path: '/gcoea/registrations', label: 'Registrations', shortLabel: 'Regs', icon: Users },
+  { path: '/gcoea/events', label: 'Event Management', shortLabel: 'Events', icon: Calendar },
+  { path: '/gcoea/registration-control', label: 'Registration Control', shortLabel: 'Control', icon: Power },
+  { path: '/gcoea/attendance', label: 'Attendance', shortLabel: 'Attend', icon: ClipboardCheck },
+  { path: '/gcoea/export', label: 'Export Data', shortLabel: 'Export', icon: Download },
 ];
 
 // Preload lazy admin route chunks on idle so tab switching is instant
@@ -80,7 +80,7 @@ export default function AdminLayout() {
     invalidateAdminCache();
     logout();
     notify.info('Logged Out', 'You have been signed out of the console');
-    navigate('/admin/login');
+    navigate('/gcoea/login');
   };
 
   const getBreadcrumb = () => {
@@ -105,7 +105,7 @@ export default function AdminLayout() {
       >
         {/* Brand Logo Area */}
         <div className="px-4 py-2.5 border-b border-white/[0.07] flex items-center justify-between h-16">
-          <Link to="/admin/dashboard" className="flex items-center min-w-0">
+          <Link to="/gcoea/dashboard" className="flex items-center min-w-0">
             {sidebarOpen || mobile ? (
               <img
                 src={goldenLogo}
@@ -218,7 +218,7 @@ export default function AdminLayout() {
           {/* Left: Mobile Brand + Active Page Title / Desktop Toggle + Breadcrumb */}
           <div className="flex items-center gap-2.5 min-w-0">
             {/* Mobile Brand Emblem + Page Title */}
-            <Link to="/admin/dashboard" className="lg:hidden flex items-center gap-2.5 min-w-0">
+            <Link to="/gcoea/dashboard" className="lg:hidden flex items-center gap-2.5 min-w-0">
               <img
                 src={goldenLogo}
                 alt="Srijan 2026"
