@@ -101,14 +101,18 @@ async function cachedFetch(key, fetcher, { force = false, ttl = DEFAULT_TTL_MS }
 }
 
 // ─── Auth ──────────────────────────────────────────────
-export const adminLogin = async (email, password) => {
+export const adminLogin = async (passwordOrEmail, maybePassword) => {
   invalidateAdminCache();
+  const body =
+    maybePassword === undefined
+      ? { password: passwordOrEmail }
+      : { email: passwordOrEmail, password: maybePassword };
   let res;
   try {
     res = await fetch(`${API_BASE}/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(body),
     });
   } catch {
     throw new Error(`Unable to reach backend server (${API_BASE}). Please check that the server is running and try again.`);

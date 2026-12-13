@@ -18,13 +18,15 @@ export const loginAdmin = async (req, res) => {
 
     const { email, password } = req.body;
     const deny = () => res.status(401).json({ success: false, message: 'Invalid login.' });
-    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' ||
-        !password || Buffer.byteLength(password) > 72) return deny();
+    if (typeof password !== 'string' || !password || Buffer.byteLength(password) > 72) return deny();
     const allowed = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const hash = process.env.ADMIN_PASSWORD_HASH;
     if (!allowed || !hash) return deny();
+    if (email !== undefined && (typeof email !== 'string' || email.trim().toLowerCase() !== allowed)) {
+      return deny();
+    }
     const valid = await bcrypt.compare(password, hash);
-    if (!valid || email.trim().toLowerCase() !== allowed) return deny();
+    if (!valid) return deny();
     const admin = await Admin.findOne({ email: allowed, isActive: true, role: 'super_admin' });
     if (!admin?.isActive || admin.role !== 'super_admin') return deny();
     const token = generateToken(admin._id);

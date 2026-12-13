@@ -21,10 +21,10 @@ export function AuthProvider({ children }) {
     clearAdminSession();
   }, []);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (passwordOrEmail, maybePassword) => {
     setError(null);
     try {
-      const res = await apiLogin(email, password);
+      const res = await apiLogin(passwordOrEmail, maybePassword);
       setExpiresAt(res.expiresAt);
       setAdmin(res.admin);
       return res;
