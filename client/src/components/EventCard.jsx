@@ -182,10 +182,7 @@ export default function EventCard({ event }) {
             </div>
           </div>
 
-          {/* Right: Metallic Cyber Index Badge */}
-          <span className="font-mono text-[9px] sm:text-xs font-bold text-slate-400 group-hover:text-white bg-[#081522]/90 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg border border-white/10 shadow-inner transition-colors shrink-0">
-            #{config.number}
-          </span>
+
         </div>
 
         {/* Row 2: Event Title */}

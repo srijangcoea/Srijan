@@ -85,6 +85,9 @@ export default function Home() {
 
           {/* Events Grid Component */}
           <EventGrid events={events} />
+
+          {/* Total Students Participated (Live DB Stats) */}
+          {/* <ParticipationStatsSection /> */}
         </div>
       </section>
 

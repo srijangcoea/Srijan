@@ -216,7 +216,7 @@ export default function Hero() {
 
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#081522]/75 border border-[#22e5ff]/25 backdrop-blur-md shadow-sm hover:border-[#22e5ff]/50 transition-colors">
               <Zap className="w-4 h-4 text-[#22e5ff]" />
-              <span className="font-sans text-xs sm:text-sm text-slate-200 font-medium">8 Events · Tech &amp; Non-Tech</span>
+              <span className="font-sans text-xs sm:text-sm text-slate-200 font-medium">9 Events · Tech &amp; Non-Tech</span>
             </div>
           </div>
 

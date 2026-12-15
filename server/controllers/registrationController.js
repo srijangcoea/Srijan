@@ -519,21 +519,52 @@ export const getRegistrationStats = async (req, res, next) => {
       return res.status(503).json({ success: false, message: 'Database is not connected.' });
     }
 
-    const [total, teamCount, individualCount, eventStats] = await Promise.all([
+    const activeFilter = { status: { $nin: ['cancelled', 'rejected'] } };
+
+    const [total, teamCount, individualCount, eventStats, studentTotals] = await Promise.all([
       Registration.countDocuments(),
-      Registration.countDocuments({ registrationType: 'team' }),
-      Registration.countDocuments({ registrationType: 'individual' }),
+      Registration.countDocuments({ ...activeFilter, registrationType: 'team' }),
+      Registration.countDocuments({ ...activeFilter, registrationType: 'individual' }),
       Registration.aggregate([
+        { $match: activeFilter },
         {
           $group: {
             _id: '$eventId',
             eventName: { $first: '$eventName' },
             eventCode: { $first: '$eventCode' },
             count: { $sum: 1 },
+            students: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$registrationType', 'team'] },
+                  { $add: [1, { $size: { $ifNull: ['$members', []] } }] },
+                  1,
+                ],
+              },
+            },
+          },
+        },
+      ]),
+      Registration.aggregate([
+        { $match: activeFilter },
+        {
+          $group: {
+            _id: null,
+            totalStudents: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$registrationType', 'team'] },
+                  { $add: [1, { $size: { $ifNull: ['$members', []] } }] },
+                  1,
+                ],
+              },
+            },
           },
         },
       ]),
     ]);
+
+    const totalStudents = studentTotals[0]?.totalStudents || 0;
 
     const perEvent = {};
     eventStats.forEach((st) => {
@@ -542,12 +573,14 @@ export const getRegistrationStats = async (req, res, next) => {
         name: st.eventName,
         code,
         count: st.count,
+        students: st.students,
       };
       if (code) {
         perEvent[code] = {
           name: st.eventName,
           code,
           count: st.count,
+          students: st.students,
         };
       }
     });
@@ -556,6 +589,7 @@ export const getRegistrationStats = async (req, res, next) => {
       success: true,
       data: {
         total,
+        totalStudents,
         teamCount,
         individualCount,
         perEvent,

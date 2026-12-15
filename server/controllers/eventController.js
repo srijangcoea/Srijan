@@ -2,10 +2,7 @@ import { Event } from '../models/Event.js';
 import { initialEvents } from '../data/seedData.js';
 import { checkDBConnection } from '../config/db.js';
 
-/**
- * Syncs MongoDB events collection with the 8 current Srijan 2026 events
- * while preserving any admin-customized date, venue, or registrationOpen flags.
- */
+
 export const syncEventsWithSeed = async () => {
   if (!checkDBConnection()) return;
   try {

@@ -118,7 +118,7 @@ export default function AboutSection() {
             </div>
 
             <div className="text-[11px] text-[#93a4b8] tracking-widest">
-              8 EVENTS · TECHNICAL &amp; NON-TECHNICAL
+              9 EVENTS · TECHNICAL &amp; NON-TECHNICAL
             </div>
           </div>
 

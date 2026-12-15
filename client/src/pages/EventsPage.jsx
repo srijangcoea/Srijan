@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lock } from 'lucide-react';
 import EventGrid from '../components/EventGrid';
+import ParticipationStatsSection from '../components/ParticipationStatsSection';
 import CTASection from '../components/CTASection';
 import { events } from '../data/events';
 import PageTransition from '../components/PageTransition';
@@ -41,6 +42,9 @@ export default function EventsPage() {
 
         {/* Competition Grid */}
         <EventGrid events={events} />
+
+        {/* Total Students Participated (Live DB Stats) */}
+        <ParticipationStatsSection />
       </div>
 
       <div className="mt-20">
