@@ -23,7 +23,7 @@ const adminSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: 6,
+      minlength: 4,
     },
     // 'super_admin' can manage all events; 'coordinator' restricted to assigned events
     role: {

@@ -139,7 +139,7 @@ export const events = [
 
     coordinators: [
       { name: "Samruddhi Vidhale", contact: "9405037580" },
-      { name: "Tejas Jalit", contact: "87667471502" }
+      { name: "Tejas Jalit", contact: "8767471502" }
     ]
   },
   {
@@ -246,7 +246,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Sanika More", contact: "Event Coordinator" }
+      { name: "Sanika More", contact: "+91 73859 67254" }
     ]
   },
   {
@@ -270,7 +270,7 @@ export const events = [
     icon: "Layers",
 
     brochure: "/brochures/event-4.pdf",
-    brochureAvailable: false,
+    brochureAvailable: true,
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
@@ -301,7 +301,7 @@ export const events = [
     ],
 
     coordinators: [
-      { name: "Shruti Tiwari", contact: "Event Coordinator" },
+      { name: "Shruti Tiwari", contact: "+91 74105 23624" },
       { name: "Ishwari Bkhade", contact: "Event Coordinator" }
     ]
   },
@@ -360,7 +360,7 @@ export const events = [
 
     coordinators: [
       { name: "Omkar Tikekar", contact: "+91 87672 49865" },
-      { name: "Shravani Dudhe", contact: "Event Coordinator" }
+      { name: "Shravani Dudhe", contact: "+91 84216 36541" }
     ]
   },
   {
@@ -384,7 +384,7 @@ export const events = [
     icon: "Cpu",
 
     brochure: "/brochures/event-6.pdf",
-    brochureAvailable: false,
+    brochureAvailable: true,
 
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",
 
@@ -416,7 +416,7 @@ export const events = [
 
     coordinators: [
       { name: "Omkar Tikekar", contact: "+91 87672 49865" },
-      { name: "Shravani Dudhe", contact: "Event Coordinator" }
+      { name: "Shravani Dudhe", contact: "+91 84216 36541" }
     ]
   },
   {
@@ -527,8 +527,8 @@ export const events = [
 
     coordinators: [
       { name: "Tanvi Ghongade", contact: "+91 96998 60968" },
-      { name: "Aradhya Bind", contact: "Event Coordinator" },
-      { name: "Bhawesh Kale", contact: "Event Coordinator" }
+      { name: "Aradhya Bind", contact: "+91 98341 45368" },
+      { name: "Bhawesh Kale", contact: "+91 74990 30736" }
     ]
   },
   {
@@ -553,7 +553,7 @@ export const events = [
 
     /* BROCHURE: Place PDF file inside public/brochures/event-9.pdf */
     brochure: "/brochures/event-9.pdf",
-    brochureAvailable: false,
+    brochureAvailable: true,
 
     /* GOOGLE FORM: Replace with your actual Google Form link */
     registrationUrl: "https://forms.gle/8LBBSBz2yqJVDvKT9",

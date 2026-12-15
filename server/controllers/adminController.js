@@ -4,7 +4,7 @@ import { generateToken } from '../middleware/auth.js';
 import { checkDBConnection } from '../config/db.js';
 
 const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'srijan.gcoea@gmail.com').toLowerCase().trim();
-const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Srijan@2026';
+const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '3113';
 
 /**
  * Ensures a super_admin account exists with the configured Srijan email and password.
@@ -63,12 +63,12 @@ export const loginAdmin = async (req, res) => {
     }
 
     const { email, userId, password } = req.body;
-    const identifier = (email || userId || '').toLowerCase().trim();
+    const identifier = (email || userId || DEFAULT_ADMIN_EMAIL).toLowerCase().trim();
 
-    if (!identifier || !password) {
+    if (!password) {
       return res.status(400).json({
         success: false,
-        message: 'Email and password are required.',
+        message: 'Access code is required.',
       });
     }
 
