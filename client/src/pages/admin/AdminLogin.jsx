@@ -71,8 +71,7 @@ export default function AdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
-                  readOnly
-                  onFocus={(e) => e.target.removeAttribute('readonly')}
+                  placeholder="Enter access code"
                   required
                   className="w-full px-4 py-3 rounded-lg bg-space-950/70 border border-white/[0.08] text-white focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/25 outline-none transition-colors text-sm pr-12"
                 />

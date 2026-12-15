@@ -302,7 +302,7 @@ export const events = [
 
     coordinators: [
       { name: "Shruti Tiwari", contact: "+91 74105 23624" },
-      { name: "Ishwari Bkhade", contact: "Event Coordinator" }
+      { name: "Ishwari Bkhade", contact: "+91 93090 11586" }
     ]
   },
   {

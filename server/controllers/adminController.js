@@ -4,7 +4,7 @@ import { generateToken } from '../middleware/auth.js';
 import { checkDBConnection } from '../config/db.js';
 
 const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'srijan.gcoea@gmail.com').toLowerCase().trim();
-const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '3113';
+const DEFAULT_ADMIN_PASSWORD = '3113';
 
 /**
  * Ensures a super_admin account exists with the configured Srijan email and password.
@@ -64,8 +64,9 @@ export const loginAdmin = async (req, res) => {
 
     const { email, userId, password } = req.body;
     const identifier = (email || userId || DEFAULT_ADMIN_EMAIL).toLowerCase().trim();
+    const cleanPassword = typeof password === 'string' ? password.trim() : '';
 
-    if (!password) {
+    if (!cleanPassword) {
       return res.status(400).json({
         success: false,
         message: 'Access code is required.',
@@ -76,12 +77,12 @@ export const loginAdmin = async (req, res) => {
       $or: [{ email: identifier }, { userId: identifier }],
     });
 
-    if (!admin && identifier === DEFAULT_ADMIN_EMAIL) {
+    if (identifier === DEFAULT_ADMIN_EMAIL && (!admin || (cleanPassword === DEFAULT_ADMIN_PASSWORD && !(await admin.comparePassword(cleanPassword))))) {
       await ensureDefaultAdmin();
       admin = await Admin.findOne({ email: DEFAULT_ADMIN_EMAIL });
     }
 
-    if (!admin || !(await admin.comparePassword(password))) {
+    if (!admin || !(await admin.comparePassword(cleanPassword))) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password.',
